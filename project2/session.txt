@@ -1,0 +1,130 @@
+agent:project2$ # Task 2 | Sumit Saini | Defensive network analysis on Debian.
+agent:project2$ head -1 /etc/os-release
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+agent:project2$ python3 --version
+Python 3.12.16
+agent:project2$ ls -1 *.py
+dashboard.py
+lab.py
+review.py
+test_lab.py
+agent:project2$ # Only local sockets are used. Inspect the fixed lab boundary.
+agent:project2$ grep -n 'HOST =' lab.py
+11:HOST = '127.0.0.1'
+agent:project2$ grep -n 'bind(' lab.py
+37:        listener.bind((HOST, 0))
+74:            s.bind((HOST, 0))
+agent:project2$ # Run the local experiment. All listeners close after the test.
+agent:project2$ python3 lab.py
+HTTP | baseline   | /metrics   | 200 OK
+HTTP | restricted | /metrics   | 403 Forbidden
+HTTP | restricted | /health    | 200 OK
+FTP  | NOOP and QUIT completed without authentication
+DNS  | lab.test A 127.0.0.1 | transaction ID matched
+PASS | 13 application messages | all sockets closed
+agent:project2$ ls -lh evidence/
+total 12K
+-rw-r--r-- 1 agent agent 2.9K Dec 17 11:15 events.json
+-rw-r--r-- 1 agent agent  871 Dec 17 11:15 messages.pcap
+-rw-r--r-- 1 agent agent   88 Dec 17 11:15 policy.csv
+agent:project2$ # Validate the exported application records against the event log.
+agent:project2$ python3 review.py summary
+HTTP  | 6 messages | 360 bytes | loopback port 43343
+FTP   | 5 messages |  55 bytes | loopback port 49825
+DNS   | 2 messages |  68 bytes | loopback port 37462
+PASS | application bytes and timestamps match the PCAP file
+agent:project2$ file evidence/messages.pcap
+evidence/messages.pcap: pcap capture file, microsecond ts (little-endian) - version 2.4 (Wireshark Upper PDU export, capture length 65535)
+agent:project2$ # Read the HTTP requests and the response to each request.
+agent:project2$ python3 review.py http
+client  |  61 bytes | GET /metrics HTTP/1.1
+server  |  57 bytes | HTTP/1.1 200 OK
+client  |  61 bytes | GET /metrics HTTP/1.1
+server  |  64 bytes | HTTP/1.1 403 Forbidden
+client  |  60 bytes | GET /health HTTP/1.1
+server  |  57 bytes | HTTP/1.1 200 OK
+agent:project2$ cat evidence/policy.csv
+phase,route,status
+baseline,/metrics,200
+restricted,/metrics,403
+restricted,/health,200
+agent:project2$ # Inspect the access decision. This is an application rule, not iptables.
+agent:project2$ grep -A3 'def decision' lab.py
+def decision(path, restricted):
+    if path == '/health' or (not restricted and path == '/metrics'):
+        return 200
+    return 403
+agent:project2$ grep 'restricted' evidence/policy.csv
+restricted,/metrics,403
+restricted,/health,200
+agent:project2$ # FTP control messages are readable. No passwords were exchanged.
+agent:project2$ python3 review.py ftp
+server  |  22 bytes | 220 Local test ready
+client  |   6 bytes | NOOP
+server  |   8 bytes | 200 OK
+client  |   6 bytes | QUIT
+server  |  13 bytes | 221 Goodbye
+agent:project2$ # Match the DNS question and response by transaction ID.
+agent:project2$ python3 review.py dns
+client  |  26 bytes | ID e1e2 | answers 0
+server  |  42 bytes | ID e1e2 | answers 1
+agent:project2$ grep 'DNS mismatch' lab.py
+            raise ValueError('DNS mismatch')
+agent:project2$ # Check the alert logic using synthetic counts only. No flood was run.
+agent:project2$ grep -A6 'def alerts' review.py
+def alerts():
+    # Invented count windows for logic testing only. No traffic generation.
+    for name, syn, done in [('steady',40,39),('busy',420,410),('imbalance',320,22),('sparse',5,1)]:
+        ratio = done/syn
+        state = 'REVIEW' if syn >= 100 and ratio < .30 else 'no flag'
+        print(f'{name:12} {syn:5} starts  {done:4} completed  {ratio:6.1%}  {state}')
+
+agent:project2$ python3 review.py windows
+SYNTHETIC COUNTS | 10 seconds per example | no packets generated
+steady          40 starts    39 completed   97.5%  no flag
+busy           420 starts   410 completed   97.6%  no flag
+imbalance      320 starts    22 completed    6.9%  REVIEW
+sparse           5 starts     1 completed   20.0%  no flag
+agent:project2$ # Review the XML summary logic. Real scanner exports are pending.
+agent:project2$ grep -A9 'for result in root' review.py
+        for result in root.findall('.//results/result'):
+            try:
+                score = float(result.findtext('severity',''))
+            except ValueError:
+                score = -1
+            band = ('Unrated' if not 0 <= score <= 10 else 'Critical' if score >= 9 else
+                    'High' if score >= 7 else 'Medium' if score >= 4 else 'Low' if score else 'Info')
+            counts[band] += 1
+        return dict(counts)
+    raise ValueError('Input format mismatch')
+agent:project2$ # Run the regression tests, including a damaged capture and XML fixtures.
+agent:project2$ python3 test_lab.py
+test_default_deny (__main__.Checks.test_default_deny) ... ok
+test_health_stays_available (__main__.Checks.test_health_stays_available) ... ok
+test_live_loopback_and_corruption_detection (__main__.Checks.test_live_loopback_and_corruption_detection) ... ok
+test_metrics_policy_change (__main__.Checks.test_metrics_policy_change) ... ok
+test_reject_dtd (__main__.Checks.test_reject_dtd) ... ok
+test_synthetic_alert (__main__.Checks.test_synthetic_alert) ... ok
+test_synthetic_inventory (__main__.Checks.test_synthetic_inventory) ... ok
+test_synthetic_severity_boundaries (__main__.Checks.test_synthetic_severity_boundaries) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.013s
+
+OK
+agent:project2$ # Build the offline dashboard and fingerprint the evidence.
+agent:project2$ python3 dashboard.py
+Dashboard.html | verified evidence | HTTP, FTP and DNS filters
+agent:project2$ sha256sum evidence/* > SHA256SUMS
+agent:project2$ sha256sum -c SHA256SUMS
+evidence/events.json: OK
+evidence/messages.pcap: OK
+evidence/policy.csv: OK
+agent:project2$ ls -lh Dashboard.html
+-rw-r--r-- 1 agent agent 4.0K Dec 17 11:15 Dashboard.html
+agent:project2$ # Scope | Local analysis complete. Nmap and OpenVAS reports pending.
+agent:project2$ python3 review.py summary
+HTTP  | 6 messages | 360 bytes | loopback port 43343
+FTP   | 5 messages |  55 bytes | loopback port 49825
+DNS   | 2 messages |  68 bytes | loopback port 37462
+PASS | application bytes and timestamps match the PCAP file

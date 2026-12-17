@@ -1,0 +1,4 @@
+phase,route,status
+baseline,/metrics,200
+restricted,/metrics,403
+restricted,/health,200

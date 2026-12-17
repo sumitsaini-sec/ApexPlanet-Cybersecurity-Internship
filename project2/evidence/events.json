@@ -1,0 +1,106 @@
+[
+  {
+    "time_ns": 1797506155676072834,
+    "protocol": "http",
+    "port": 43343,
+    "direction": "client",
+    "size": 61,
+    "payload": "474554202f6d65747269637320485454502f312e310d0a486f73743a206c6f63616c686f73740d0a436f6e6e656374696f6e3a20636c6f73650d0a0d0a"
+  },
+  {
+    "time_ns": 1797506155676107426,
+    "protocol": "http",
+    "port": 43343,
+    "direction": "server",
+    "size": 57,
+    "payload": "485454502f312e3120323030204f4b0d0a436f6e74656e742d4c656e6774683a20300d0a436f6e6e656374696f6e3a20636c6f73650d0a0d0a"
+  },
+  {
+    "time_ns": 1797506155676239894,
+    "protocol": "http",
+    "port": 43343,
+    "direction": "client",
+    "size": 61,
+    "payload": "474554202f6d65747269637320485454502f312e310d0a486f73743a206c6f63616c686f73740d0a436f6e6e656374696f6e3a20636c6f73650d0a0d0a"
+  },
+  {
+    "time_ns": 1797506155676247926,
+    "protocol": "http",
+    "port": 43343,
+    "direction": "server",
+    "size": 64,
+    "payload": "485454502f312e312034303320466f7262696464656e0d0a436f6e74656e742d4c656e6774683a20300d0a436f6e6e656374696f6e3a20636c6f73650d0a0d0a"
+  },
+  {
+    "time_ns": 1797506155676403098,
+    "protocol": "http",
+    "port": 43343,
+    "direction": "client",
+    "size": 60,
+    "payload": "474554202f6865616c746820485454502f312e310d0a486f73743a206c6f63616c686f73740d0a436f6e6e656374696f6e3a20636c6f73650d0a0d0a"
+  },
+  {
+    "time_ns": 1797506155676407054,
+    "protocol": "http",
+    "port": 43343,
+    "direction": "server",
+    "size": 57,
+    "payload": "485454502f312e3120323030204f4b0d0a436f6e74656e742d4c656e6774683a20300d0a436f6e6e656374696f6e3a20636c6f73650d0a0d0a"
+  },
+  {
+    "time_ns": 1797506155676735586,
+    "protocol": "ftp",
+    "port": 49825,
+    "direction": "server",
+    "size": 22,
+    "payload": "323230204c6f63616c20746573742072656164790d0a"
+  },
+  {
+    "time_ns": 1797506155676739321,
+    "protocol": "ftp",
+    "port": 49825,
+    "direction": "client",
+    "size": 6,
+    "payload": "4e4f4f500d0a"
+  },
+  {
+    "time_ns": 1797506155676741905,
+    "protocol": "ftp",
+    "port": 49825,
+    "direction": "server",
+    "size": 8,
+    "payload": "323030204f4b0d0a"
+  },
+  {
+    "time_ns": 1797506155676744910,
+    "protocol": "ftp",
+    "port": 49825,
+    "direction": "client",
+    "size": 6,
+    "payload": "515549540d0a"
+  },
+  {
+    "time_ns": 1797506155676749537,
+    "protocol": "ftp",
+    "port": 49825,
+    "direction": "server",
+    "size": 13,
+    "payload": "32323120476f6f646279650d0a"
+  },
+  {
+    "time_ns": 1797506155677035514,
+    "protocol": "dns",
+    "port": 37462,
+    "direction": "client",
+    "size": 26,
+    "payload": "e1e201000001000000000000036c616204746573740000010001"
+  },
+  {
+    "time_ns": 1797506155677043086,
+    "protocol": "dns",
+    "port": 37462,
+    "direction": "server",
+    "size": 42,
+    "payload": "e1e285000001000100000000036c616204746573740000010001c00c000100010000003c00047f000001"
+  }
+]
