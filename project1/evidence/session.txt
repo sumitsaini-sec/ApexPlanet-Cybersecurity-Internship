@@ -1,0 +1,117 @@
+
+## Workspace inventory
+$ head -1 /etc/os-release
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+$ python3 --version
+Python 3.12.16
+$ openssl version
+OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)
+$ for t in VBoxManage vmrun wireshark nmap nc burpsuite; do
+>   command -v "$t" || echo "$t unavailable on PATH"
+> done
+VBoxManage unavailable on PATH
+vmrun unavailable on PATH
+wireshark unavailable on PATH
+nmap unavailable on PATH
+nc unavailable on PATH
+burpsuite unavailable on PATH
+
+## Files and directories
+$ pwd
+/tmp/foundation-n42ubuiq
+$ mkdir private && cd private
+$ pwd
+/tmp/foundation-n42ubuiq/private
+$ echo "Only the lab owner should read this." > note.txt
+$ ls -l
+total 4
+-rw-r--r-- 1 agent agent 37 Dec 17 10:02 note.txt
+
+## Owner permissions
+$ chmod 700 . && chmod 600 note.txt
+$ chown "$(id -u):$(id -g)" note.txt
+$ ls -ld . note.txt
+drwx------ 2 agent agent 60 Dec 17 10:02 .
+-rw------- 1 agent agent 37 Dec 17 10:02 note.txt
+$ stat -c "%a %n" . note.txt
+700 .
+600 note.txt
+$ cd ..
+
+## Package metadata
+$ apt --version
+apt 3.0.3 (amd64)
+$ dpkg --version | head -1
+Debian 'dpkg' package management program version 1.22.22 (amd64).
+$ dpkg-query -W openssl || echo "No package record"
+dpkg-query: no packages found matching openssl
+No package record
+$ command -v openssl
+/usr/bin/openssl
+$ openssl version
+OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)
+
+## HTTP on loopback
+$ getent hosts localhost
+::1             localhost ip6-localhost ip6-loopback
+$ python3 exchange.py
+Listening only on ('127.0.0.1', 43761)
+TCP client endpoint ('127.0.0.1', 55066)
+Server received GET /health HTTP/1.1
+Response 200 OK | lab ready
+Service closed
+
+## Local certificate
+$ openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=lab.local -addext subjectAltName=IP:127.0.0.1 -keyout key.pem -out cert.pem 2>req.log
+$ openssl x509 -in cert.pem -noout -subject -ext subjectAltName
+subject=CN=lab.local
+X509v3 Subject Alternative Name: 
+    IP Address:127.0.0.1
+$ openssl verify -CAfile cert.pem -verify_ip 127.0.0.1 cert.pem
+cert.pem: OK
+
+## HTTPS verification
+$ python3 exchange.py --tls
+Listening only on ('127.0.0.1', 41187)
+TCP client endpoint ('127.0.0.1', 39890)
+Verified peer (('IP Address', '127.0.0.1'),)
+Negotiated TLSv1.3 TLS_AES_256_GCM_SHA384
+Server received GET /health HTTP/1.1
+Response 200 OK | lab ready
+Service closed
+$ openssl x509 -in cert.pem -noout -dates
+notBefore=Dec 17 10:04:19 2026 GMT
+notAfter=Dec 18 10:04:19 2026 GMT
+
+## Hash comparison
+$ printf "Lab" > original
+$ printf "lab" > changed
+$ openssl dgst -md5 original changed
+MD5(original)= b06aa260e841c9d55066eaa01050edfb
+MD5(changed)= f9664ea1803311b35f81d07d8c9e072d
+$ openssl dgst -sha256 original changed
+SHA2-256(original)= efdcf466b553a06853a1b667caafede9db058c7c53763110520ccecd3f1e8f3b
+SHA2-256(changed)= a51146d38077ff992eba84cf1d5e9b249073503eb74868699016153b031a38f7
+
+## Encrypt a message
+$ openssl rand -base64 32 > secret
+$ cat private/note.txt
+Only the lab owner should read this.
+$ openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -in private/note.txt -out sealed -pass file:secret
+$ wc -c private/note.txt sealed
+ 37 private/note.txt
+ 64 sealed
+101 total
+$ openssl base64 -in sealed
+U2FsdGVkX18YYp/PhFJIpHbGu1BE5r7xazL7zPL8I/7Q+6HoCzgF1N+n4T8gkJec
+fCHPw/NsB8LKCJJgLR4fnw==
+
+## Recover and compare
+$ openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in sealed -out recovered -pass file:secret
+$ cat recovered
+Only the lab owner should read this.
+$ sha256sum private/note.txt recovered
+7c4743167df6975e30c9a7fd5b1d78bf104a4da963f73327a2e8d1bb361ffc14  private/note.txt
+7c4743167df6975e30c9a7fd5b1d78bf104a4da963f73327a2e8d1bb361ffc14  recovered
+$ cmp private/note.txt recovered && echo "PASS - identical bytes"
+PASS - identical bytes

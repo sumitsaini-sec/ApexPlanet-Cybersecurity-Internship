@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+*.pem
+secret
+.env
+*.mp4
+*.wav
