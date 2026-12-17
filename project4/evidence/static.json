@@ -1,0 +1,17 @@
+{
+  "calls": [
+    "''.join",
+    "Counter",
+    "Path",
+    "Path('labels.txt').read_text",
+    "Path('labels.txt').read_text().splitlines",
+    "Path('summary.txt').write_text",
+    "sorted",
+    "summarize"
+  ],
+  "imports": [
+    "collections",
+    "pathlib"
+  ],
+  "sha256": "3117f5823c456abb66858ca7e6633b08f798ae4855a5995270bf8f748805930d"
+}

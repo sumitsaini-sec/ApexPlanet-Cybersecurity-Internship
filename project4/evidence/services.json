@@ -1,0 +1,11 @@
+{
+  "after": {
+    "optional": "refused",
+    "required": "OK"
+  },
+  "before": {
+    "optional": "OK",
+    "required": "OK"
+  },
+  "cleanup": "both closed"
+}

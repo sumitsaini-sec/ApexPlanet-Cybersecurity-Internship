@@ -1,0 +1,6 @@
+SYNTHETIC | 5 failures in 60 seconds, inclusive
+Case A | 2 events | peak 1 | Monitor
+Case B | 6 events | peak 6 | Review
+Case C | 6 events | peak 5 | Priority review
+Case D | 5 events | peak 1 | Monitor
+Case E | 5 events | peak 5 | Review

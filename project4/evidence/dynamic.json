@@ -1,0 +1,19 @@
+{
+  "after": {
+    "labels.txt": "4a0079e26abfc7b09ba6a4bf0189e29e053e68969e923cf668ebfa447140e9b8",
+    "summary.txt": "a54884cb4f871b4002996af966d48d812375e969616efa9c6a7bdd660b64ab92"
+  },
+  "before": {
+    "labels.txt": "4a0079e26abfc7b09ba6a4bf0189e29e053e68969e923cf668ebfa447140e9b8"
+  },
+  "child": [
+    "Before filter | socket created without connecting",
+    "After filter  | socket creation denied (EPERM)",
+    "Sample finished within child process limits"
+  ],
+  "output": [
+    "normal 3",
+    "review 2"
+  ],
+  "sample": "3117f5823c456abb66858ca7e6633b08f798ae4855a5995270bf8f748805930d"
+}

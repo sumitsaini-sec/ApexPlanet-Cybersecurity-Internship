@@ -1,0 +1,21 @@
+test_integrity (__main__.Controls.test_integrity) ... ok
+test_minimal_export (__main__.Controls.test_minimal_export) ... ok
+test_reject_mismatch (__main__.Controls.test_reject_mismatch) ... ok
+test_sample (__main__.Controls.test_sample) ... ok
+test_service_availability (__main__.Controls.test_service_availability) ... ok
+test_unexpected_field (__main__.Controls.test_unexpected_field) ... ok
+test_boundary (__main__.Triage.test_boundary) ... ok
+test_cluster (__main__.Triage.test_cluster) ... ok
+test_invalid_threshold (__main__.Triage.test_invalid_threshold) ... ok
+test_misordered (__main__.Triage.test_misordered) ... ok
+test_ordinary (__main__.Triage.test_ordinary) ... ok
+test_reset (__main__.Triage.test_reset) ... ok
+test_shorter_window (__main__.Triage.test_shorter_window) ... ok
+test_spaced (__main__.Triage.test_spaced) ... ok
+test_success_after_failures (__main__.Triage.test_success_after_failures) ... ok
+test_unknown (__main__.Triage.test_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.024s
+
+OK

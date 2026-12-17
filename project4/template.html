@@ -1,0 +1,45 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>System security · Task 04</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.55 system-ui;color:#e7eef7;background:#0b1422;margin:0}main{margin:auto;max-width:1110px;padding:30px 20px}header,nav,.line{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}header{font:bold 12px monospace;color:#88dfcc;letter-spacing:1.5px;padding:8px 0 20px;border-bottom:1px solid #334155}h1{font-size:clamp(30px,5vw,49px);letter-spacing:-1.8px;margin:26px 0 0;line-height:1.2}p{color:#b6c7da;max-width:78ch}h2{font-size:23px;letter-spacing:-.6px;margin:12px 0}h3{margin:4px 0 12px;font-size:18px}nav{justify-content:flex-start;margin:24px 0}button{color:#dceaf7;border:1px solid #3b516d;background:#16263c;border-radius:9px;padding:11px 16px;font:inherit;cursor:pointer}button:hover,button[aria-pressed=true]{color:#0b1820;background:#8ce3cc}button:focus-visible,input:focus-visible{outline:3px solid #ffc77b}article,.card{background:#122136;border:1px solid #2a3e57;border-radius:15px;padding:22px;min-width:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:15px;margin-bottom:15px}.card b{font-size:23px;color:#86e6ce}small{color:#f8c780;font-weight:650}code{font:14px monospace;overflow-wrap:anywhere;color:#a3d3ff}section[hidden]{display:none}footer{font-size:14px;padding:22px 0;color:#90a7be}input{accent-color:#86e6ce;max-width:100%}label{display:grid;gap:10px}table{font-size:15px;border-collapse:collapse;width:100%;white-space:nowrap}td,th{text-align:left;padding:12px 9px;border-bottom:1px solid #2d405b}th{color:#aac0d7}.scroll{overflow:auto}#answers button{display:block;text-align:left;margin:10px 0;width:100%}#feedback{color:#98eed6}progress{accent-color:#8ce3cc;max-width:100%}hr{border:0;border-top:1px solid #304357;margin:20px 0}
+</style></head><body><main>
+<header><span>APEXPLANET &nbsp; / &nbsp; TASK 04</span><span>SUMIT SAINI &nbsp; • &nbsp; OFFLINE LAB</span></header>
+<h1>System security review</h1><p>Check the recorded controls, compare alert thresholds and practise handling suspicious messages.</p>
+<nav><button aria-pressed=true>Lab results</button><button aria-pressed=false>Alert simulator</button><button aria-pressed=false>Awareness quiz</button></nav>
+<section><div class=grid id=cards></div><article><small>BENIGN SAMPLE</small><h2>What changed during execution?</h2><p id=sample></p><code id=hash></code><p>The worker used a temporary folder, resource limits and a process-level network filter. This does not isolate arbitrary untrusted programs.</p></article></section>
+<section hidden><article><small>SYNTHETIC DATA · NO LIVE LOGIN ATTEMPTS</small><h2>Which cases need review?</h2>
+<div class=line><label>Failure threshold <output id=limit></output><input type=range min=2 max=8 value=5 id=count></label>
+<label>Window in seconds <output id=duration></output><input type=range min=10 max=120 step=5 value=60 id=seconds></label><button id=reset>Reset rule</button></div>
+<hr><div class=scroll><table><thead><tr><th>Case</th><th>Events</th><th>Peak failures</th><th>Decision</th></tr></thead><tbody id=rows></tbody></table></div>
+<p id=total aria-live=polite></p><p>Try reducing the window to 55 seconds. Case E no longer includes all five failures. A success after enough failures raises the review priority. This is an alert, not a finding of compromise.</p></article></section>
+<section hidden><article><small>FICTIONAL SCENARIOS · NO SIGN-IN REQUIRED</small><h2 id=question></h2><p id=story></p><div id=answers></div><p id=feedback role=status></p><div class=line><progress max=4 value=0 id=progress></progress><button id=next disabled>Next case</button></div></article></section>
+<footer>Debian workspace · Local tests only · No changes to the host firewall or operating system packages</footer>
+</main><script>
+const data=@@DATA@@;
+const q=x=>document.getElementById(x);
+const tabs=document.querySelectorAll('nav button'),panels=document.querySelectorAll('section');
+tabs.forEach((b,i)=>b.onclick=()=>{tabs.forEach((t,j)=>t.setAttribute('aria-pressed',String(i===j)));panels.forEach((s,j)=>s.hidden=i!==j)});
+function add(parent,tag,text){const el=document.createElement(tag);el.textContent=text;parent.appendChild(el);return el}
+const f=data.integrity,s=data.services,d=data.dynamic;
+for(const [label,stat,info] of [
+['File permissions',f.initial.slice(-3)+' → '+f.final.slice(-3),'Only the owner retained file read and write bits.'],
+['Integrity check',f.baseline===f.restored&&f.edited!==f.baseline?'Change detected':'Review needed','The restored file matches the original SHA-256 digest.'],
+['Service availability','Optional service: '+s.after.optional,'Required service after shutdown: '+s.after.required+'. Both listeners were local.'],
+['Audit export',data.export.before.length+' → '+data.export.after.length+' fields','Retained fields: '+data.export.after.join(', ')+'.']]){
+ const card=add(q('cards'),'div','');card.className='card';add(card,'h3',label);add(card,'b',stat);add(card,'p',info)}
+q('sample').textContent=d.child[1]+'. The sample counted five labels and wrote one summary. '+d.output.join(' · ');
+q('hash').textContent='SHA-256  '+d.sample;
+function classify(events,n,w){let recent=[],peak=0,status='Monitor';for(const [t,v] of events){recent=recent.filter(x=>t-x<=w);if(v==='failure'){recent.push(t);peak=Math.max(peak,recent.length);if(peak>=n&&status==='Monitor')status='Review'}else{if(recent.length>=n)status='Priority review';recent=[]}}return [peak,status]}
+function update(){let n=+q('count').value,w=+q('seconds').value,k=0;q('limit').textContent=n;q('duration').textContent=w;q('rows').replaceChildren();
+for(const x of data.triage){const [peak,status]=classify(x.events,n,w);let r=add(q('rows'),'tr','');for(const val of [x.case,x.events.length,peak,status])add(r,'td',val);if(status!=='Monitor'){k++;r.style.color=status==='Review'?'#f8c780':'#ffa59c'}}
+q('total').textContent=k+' of 5 sequences flagged for review.'}
+q('count').oninput=q('seconds').oninput=update;q('reset').onclick=()=>{q('count').value=5;q('seconds').value=60;update()};update();
+const quiz=[
+['Unexpected reset','An unfamiliar sender says your account will close in ten minutes. What should you do?',['Reply to confirm your account','Use the official app independently and report the message'],1,'Urgency is a warning sign. Verify through a channel you already trust.'],
+['A surprising attachment','A familiar display name sends an unexpected invoice. The underlying address looks unfamiliar.',['Confirm with the sender through a separate known channel','Open the file to identify the sender'],0,'A display name alone cannot establish identity.'],
+['Unrequested approval','Your phone shows a sign-in approval you did not initiate.',['Approve it to clear the notification','Deny it and contact the security team'],1,'An unsolicited approval request deserves investigation.'],
+['Changed bank details','A colleague asks you to update payment details using only an email thread.',['Pause and follow the approved verification process','Trust the existing thread'],0,'A compromised mailbox can contain genuine conversations.']];
+let i=0,score=0,answered=false;
+function show(){answered=false;const x=quiz[i];q('question').textContent=(i+1)+' / 4 · '+x[0];q('story').textContent=x[1];q('feedback').textContent='';q('answers').replaceChildren();q('next').disabled=true;q('next').textContent=i===3?'Restart':'Next case';q('progress').value=i;
+x[2].forEach((answer,j)=>add(q('answers'),'button',answer).onclick=()=>{if(answered)return;answered=true;const ok=j===x[3];if(ok)score++;q('feedback').textContent=(ok?'Correct. ':'Review. ')+x[4]+' Score '+score+' / '+(i+1);q('progress').value=i+1;q('next').disabled=false})}
+q('next').onclick=()=>{if(!answered)return;i=(i+1)%4;if(!i)score=0;show()};show();
+</script></body></html>

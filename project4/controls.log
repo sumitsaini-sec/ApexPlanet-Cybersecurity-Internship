@@ -1,0 +1,38 @@
+--- static ---
+File | sample.py | 393 bytes
+SHA-256 3117f5823c456abb66858ca7e6633b08f798ae4855a5995270bf8f748805930d
+Imports | collections, pathlib
+Call | ''.join
+Call | Counter
+Call | Path
+Call | Path('labels.txt').read_text
+Call | Path('labels.txt').read_text().splitlines
+Call | Path('summary.txt').write_text
+Call | sorted
+Call | summarize
+--- dynamic ---
+PASS | sample matches static review
+Before filter | socket created without connecting
+After filter  | socket creation denied (EPERM)
+Sample finished within child process limits
+PASS | input unchanged
+PASS | one new file in temporary directory
+PASS | five labels counted correctly
+Output | normal 3 / review 2
+--- permissions ---
+Baseline | file 0o644 | parent 0o700
+PASS | only the owner has file read and write bits
+PASS | permission change preserved content
+PASS | controlled edit detected by SHA-256
+PASS | restored content and retained permissions
+--- service ---
+PASS | both lab listeners respond before shutdown
+PASS | optional listener refused a fresh connection
+PASS | required service still returns OK
+PASS | both lab sockets released
+--- export ---
+Before | event, outcome, internal_note
+PASS | new export keeps only approved fields
+PASS | private note absent from replaced export
+PASS | required values preserved
+After  | event, outcome

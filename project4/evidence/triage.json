@@ -1,0 +1,133 @@
+[
+  {
+    "case": "A",
+    "decision": "Monitor",
+    "events": [
+      [
+        0,
+        "failure"
+      ],
+      [
+        40,
+        "success"
+      ]
+    ],
+    "peak": 1
+  },
+  {
+    "case": "B",
+    "decision": "Review",
+    "events": [
+      [
+        0,
+        "failure"
+      ],
+      [
+        8,
+        "failure"
+      ],
+      [
+        16,
+        "failure"
+      ],
+      [
+        27,
+        "failure"
+      ],
+      [
+        45,
+        "failure"
+      ],
+      [
+        50,
+        "failure"
+      ]
+    ],
+    "peak": 6
+  },
+  {
+    "case": "C",
+    "decision": "Priority review",
+    "events": [
+      [
+        0,
+        "failure"
+      ],
+      [
+        5,
+        "failure"
+      ],
+      [
+        9,
+        "failure"
+      ],
+      [
+        18,
+        "failure"
+      ],
+      [
+        36,
+        "failure"
+      ],
+      [
+        52,
+        "success"
+      ]
+    ],
+    "peak": 5
+  },
+  {
+    "case": "D",
+    "decision": "Monitor",
+    "events": [
+      [
+        0,
+        "failure"
+      ],
+      [
+        90,
+        "failure"
+      ],
+      [
+        180,
+        "failure"
+      ],
+      [
+        270,
+        "failure"
+      ],
+      [
+        360,
+        "failure"
+      ]
+    ],
+    "peak": 1
+  },
+  {
+    "case": "E",
+    "decision": "Review",
+    "events": [
+      [
+        0,
+        "failure"
+      ],
+      [
+        15,
+        "failure"
+      ],
+      [
+        30,
+        "failure"
+      ],
+      [
+        45,
+        "failure"
+      ],
+      [
+        60,
+        "failure"
+      ]
+    ],
+    "peak": 5
+  }
+]

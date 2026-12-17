@@ -1,0 +1,338 @@
+agent:project4$ # Task 4 | Sumit Saini | System security and defensive validation.
+agent:project4$ head -1 /etc/os-release
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+agent:project4$ python3 --version
+Python 3.12.16
+agent:project4$ ls -1 *.py
+dashboard.py
+lab.py
+sample.py
+test_lab.py
+triage.py
+worker.py
+agent:project4$ # Scope | Disposable files and local services only. No external target.
+agent:project4$ grep -n TemporaryDirectory lab.py
+44:    with tempfile.TemporaryDirectory() as folder:
+68:    with tempfile.TemporaryDirectory() as folder:
+119:    with tempfile.TemporaryDirectory() as folder:
+agent:project4$ grep -n '127.0.0.1' lab.py
+91:            item.bind(('127.0.0.1',0))
+agent:project4$ # Static analysis starts with the benign label counter. Read it before running it.
+agent:project4$ cat sample.py
+"""Benign sample. Count labels in the supplied text and write a summary."""
+from collections import Counter
+from pathlib import Path
+
+def summarize():
+    labels = Path('labels.txt').read_text().splitlines()
+    counts = Counter(labels)
+    summary = ''.join(f'{k} {counts[k]}\n' for k in sorted(counts))
+    Path('summary.txt').write_text(summary)
+
+if __name__ == '__main__':
+    summarize()
+agent:project4$ wc -c sample.py
+393 sample.py
+agent:project4$ # Fingerprint the exact source and inventory calls without running the sample.
+agent:project4$ python3 lab.py static
+--- static ---
+File | sample.py | 393 bytes
+SHA-256 3117f5823c456abb66858ca7e6633b08f798ae4855a5995270bf8f748805930d
+Imports | collections, pathlib
+Call | ''.join
+Call | Counter
+Call | Path
+Call | Path('labels.txt').read_text
+Call | Path('labels.txt').read_text().splitlines
+Call | Path('summary.txt').write_text
+Call | sorted
+Call | summarize
+agent:project4$ sha256sum sample.py
+3117f5823c456abb66858ca7e6633b08f798ae4855a5995270bf8f748805930d  sample.py
+agent:project4$ # Compare the recorded digest to the source. A mismatch stops the worker.
+agent:project4$ grep -A5 'def dynamic' lab.py
+def dynamic():
+    ref=json.loads((OUT/'static.json').read_text())
+    require(ref['sha256']==digest(ROOT/'sample.py'),'sample matches static review')
+    with tempfile.TemporaryDirectory() as folder:
+        path=Path(folder)
+        source=path/'labels.txt'
+agent:project4$ grep -A3 'def test_reject_mismatch' test_lab.py
+    def test_reject_mismatch(self):
+        lab.save('static',{'sha256':'invalid'})
+        with self.assertRaises(RuntimeError): lab.dynamic()
+    def test_sample(self):
+agent:project4$ # The child has CPU, file and memory limits. Its network restriction is local.
+agent:project4$ grep 'setrlimit' worker.py
+    resource.setrlimit(resource.RLIMIT_CPU,(2,2))
+    resource.setrlimit(resource.RLIMIT_FSIZE,(65536,65536))
+    resource.setrlimit(resource.RLIMIT_AS,(128*1024**2,128*1024**2))
+agent:project4$ grep -A7 '^    with socket.socket' worker.py
+    with socket.socket():
+        print('Before filter | socket created without connecting')
+    block_network()
+    try:
+        with socket.socket():
+            raise RuntimeError('Unexpected socket creation')
+    except PermissionError as exc:
+        if exc.errno!=errno.EPERM:
+agent:project4$ # Observe the socket decision before and after filtering. No connection is made.
+agent:project4$ python3 lab.py dynamic
+--- dynamic ---
+PASS | sample matches static review
+Before filter | socket created without connecting
+After filter  | socket creation denied (EPERM)
+Sample finished within child process limits
+PASS | input unchanged
+PASS | one new file in temporary directory
+PASS | five labels counted correctly
+Output | normal 3 / review 2
+agent:project4$ cat evidence/dynamic.json
+{
+  "after": {
+    "labels.txt": "4a0079e26abfc7b09ba6a4bf0189e29e053e68969e923cf668ebfa447140e9b8",
+    "summary.txt": "a54884cb4f871b4002996af966d48d812375e969616efa9c6a7bdd660b64ab92"
+  },
+  "before": {
+    "labels.txt": "4a0079e26abfc7b09ba6a4bf0189e29e053e68969e923cf668ebfa447140e9b8"
+  },
+  "child": [
+    "Before filter | socket created without connecting",
+    "After filter  | socket creation denied (EPERM)",
+    "Sample finished within child process limits"
+  ],
+  "output": [
+    "normal 3",
+    "review 2"
+  ],
+  "sample": "3117f5823c456abb66858ca7e6633b08f798ae4855a5995270bf8f748805930d"
+}
+agent:project4$ # Review the output. The five input labels became two summary counts.
+agent:project4$ grep -A3 'output' evidence/dynamic.json
+  "output": [
+    "normal 3",
+    "review 2"
+  ],
+agent:project4$ grep 'labels.txt' evidence/dynamic.json
+    "labels.txt": "4a0079e26abfc7b09ba6a4bf0189e29e053e68969e923cf668ebfa447140e9b8",
+    "labels.txt": "4a0079e26abfc7b09ba6a4bf0189e29e053e68969e923cf668ebfa447140e9b8"
+agent:project4$ # Reduce file permissions in the temporary workspace. Then verify recovery.
+agent:project4$ grep -A10 'def harden' lab.py
+def harden():
+    with tempfile.TemporaryDirectory() as folder:
+        path=Path(folder)/'settings.json'
+        original=b'{"audit":true}\n'
+        path.write_bytes(original)
+        path.chmod(0o644)
+        baseline=digest(path)
+        initial=mode(path)
+        print('Baseline | file',initial,'| parent',mode(path.parent))
+        path.chmod(0o600)
+        require(mode(path)=='0o600','only the owner has file read and write bits')
+agent:project4$ python3 lab.py permissions
+--- permissions ---
+Baseline | file 0o644 | parent 0o700
+PASS | only the owner has file read and write bits
+PASS | permission change preserved content
+PASS | controlled edit detected by SHA-256
+PASS | restored content and retained permissions
+agent:project4$ # Compare the original, changed and restored SHA-256 digests.
+agent:project4$ cat evidence/integrity.json
+{
+  "baseline": "a07761f61d67dd916b7f489480f2c16aa1a549c5dde7e7030790430359e8cd99",
+  "edited": "40c8c55f77ed17ba4238b67245c68ab7a889201c11de50d537eb9e297255264d",
+  "final": "0o600",
+  "initial": "0o644",
+  "restored": "a07761f61d67dd916b7f489480f2c16aa1a549c5dde7e7030790430359e8cd99"
+}
+agent:project4$ grep -A5 'def test_integrity' test_lab.py
+    def test_integrity(self):
+        lab.harden()
+        data=self.read('integrity')
+        self.assertNotEqual(data['baseline'],data['edited'])
+        self.assertEqual(data['baseline'],data['restored'])
+        self.assertEqual(data['final'],'0o600')
+agent:project4$ # Service hardening | The optional and required listeners belong to this run.
+agent:project4$ grep -A8 'def service' lab.py
+def service():
+    # Exercise only two sockets created by this process.
+    with socket.socket() as optional, socket.socket() as required:
+        for item in (optional,required):
+            item.settimeout(2)
+            item.bind(('127.0.0.1',0))
+            item.listen(1)
+        def check(listener):
+            with socket.create_connection(listener.getsockname(),timeout=2) as client:
+agent:project4$ grep -A5 'optional.close' lab.py
+        optional.close()
+        try:
+            with socket.create_connection(address,timeout=2):
+                raise RuntimeError('Listener still active')
+        except ConnectionRefusedError:
+            print('PASS | optional listener refused a fresh connection')
+agent:project4$ # The optional service must refuse a connection. The required one must stay up.
+agent:project4$ python3 lab.py service
+--- service ---
+PASS | both lab listeners respond before shutdown
+PASS | optional listener refused a fresh connection
+PASS | required service still returns OK
+PASS | both lab sockets released
+agent:project4$ cat evidence/services.json
+{
+  "after": {
+    "optional": "refused",
+    "required": "OK"
+  },
+  "before": {
+    "optional": "OK",
+    "required": "OK"
+  },
+  "cleanup": "both closed"
+}
+agent:project4$ # Data minimization | Keep only the two fields needed for an audit review.
+agent:project4$ grep -A3 'def export_policy' lab.py
+def export_policy(event):
+    # Only two audit fields are needed by the consumer.
+    return {k:event[k] for k in ('event','outcome')}
+
+agent:project4$ grep 'os.replace' lab.py
+        os.replace(candidate,live)
+agent:project4$ python3 lab.py export
+--- export ---
+Before | event, outcome, internal_note
+PASS | new export keeps only approved fields
+PASS | private note absent from replaced export
+PASS | required values preserved
+After  | event, outcome
+agent:project4$ cat evidence/export.json
+{
+  "after": [
+    "event",
+    "outcome"
+  ],
+  "before": [
+    "event",
+    "outcome",
+    "internal_note"
+  ]
+}
+agent:project4$ # SOC triage | Five invented sequences, with no real sign-in attempts.
+agent:project4$ python3 triage.py
+SYNTHETIC | 5 failures in 60 seconds, inclusive
+Case A | 2 events | peak 1 | Monitor
+Case B | 6 events | peak 6 | Review
+Case C | 6 events | peak 5 | Priority review
+Case D | 5 events | peak 1 | Monitor
+Case E | 5 events | peak 5 | Review
+agent:project4$ head -9 evidence/synthetic_events.csv
+case,elapsed_seconds,outcome
+A,0,failure
+A,40,success
+B,0,failure
+B,8,failure
+B,16,failure
+B,27,failure
+B,45,failure
+B,50,failure
+agent:project4$ # Use an inclusive window. A success after repeated failures gets priority.
+agent:project4$ grep -A19 'def classify' triage.py
+def classify(events,threshold=5,window=60):
+    if threshold<1 or window<=0:
+        raise ValueError('Invalid rule')
+    recent=deque()
+    peak=0
+    previous=-1
+    decision='Monitor'
+    for second,outcome in events:
+        if second<previous or outcome not in ('failure','success'):
+            raise ValueError('Invalid event order or outcome')
+        previous=second
+        while recent and second-recent[0]>window:
+            recent.popleft()
+        if outcome=='failure':
+            recent.append(second)
+            peak=max(peak,len(recent))
+            if peak>=threshold and decision=='Monitor':
+                decision='Review'
+        else:
+            if len(recent)>=threshold:
+agent:project4$ # Boundary test | Narrow the window and see whether case E still triggers.
+agent:project4$ tail -5 evidence/synthetic_events.csv
+E,0,failure
+E,15,failure
+E,30,failure
+E,45,failure
+E,60,failure
+agent:project4$ python3 -c "from triage import *; print(classify(FLOWS['E'],window=60))"
+(5, 'Review')
+agent:project4$ python3 -c "from triage import *; print(classify(FLOWS['E'],window=55))"
+(4, 'Monitor')
+agent:project4$ # Phishing awareness | Check sender identity, urgency and unexpected approvals.
+agent:project4$ grep -A4 '^const quiz' template.html | cut -c1-84
+const quiz=[
+['Unexpected reset','An unfamiliar sender says your account will close in ten minute
+['A surprising attachment','A familiar display name sends an unexpected invoice. The
+['Unrequested approval','Your phone shows a sign-in approval you did not initiate.',
+['Changed bank details','A colleague asks you to update payment details using only a
+agent:project4$ python3 dashboard.py
+Security_Console.html | 6 evidence sources | offline
+agent:project4$ node check_console.js
+PASS | 60 seconds: 3 reviews | 55 seconds: 2 reviews | reset: 3
+PASS | four training cases, scoring, feedback and restart
+agent:project4$ # Run the full suite. Each control test receives a fresh evidence directory.
+agent:project4$ python3 test_lab.py > tests.log 2>&1
+agent:project4$ head -6 tests.log
+test_integrity (__main__.Controls.test_integrity) ... ok
+test_minimal_export (__main__.Controls.test_minimal_export) ... ok
+test_reject_mismatch (__main__.Controls.test_reject_mismatch) ... ok
+test_sample (__main__.Controls.test_sample) ... ok
+test_service_availability (__main__.Controls.test_service_availability) ... ok
+test_unexpected_field (__main__.Controls.test_unexpected_field) ... ok
+agent:project4$ tail -5 tests.log
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.024s
+
+OK
+agent:project4$ # Create a SHA-256 manifest for the original evidence and the sample.
+agent:project4$ sha256sum sample.py evidence/* > SHA256SUMS
+agent:project4$ sha256sum -c SHA256SUMS
+sample.py: OK
+evidence/dynamic.json: OK
+evidence/export.json: OK
+evidence/integrity.json: OK
+evidence/services.json: OK
+evidence/static.json: OK
+evidence/synthetic_events.csv: OK
+evidence/triage.json: OK
+agent:project4$ # Repeat the lab and check that every recorded result still matches.
+agent:project4$ python3 lab.py > controls.log
+agent:project4$ python3 triage.py > synthetic.log
+agent:project4$ sha256sum -c SHA256SUMS
+sample.py: OK
+evidence/dynamic.json: OK
+evidence/export.json: OK
+evidence/integrity.json: OK
+evidence/services.json: OK
+evidence/static.json: OK
+evidence/synthetic_events.csv: OK
+evidence/triage.json: OK
+agent:project4$ tail -5 controls.log
+Before | event, outcome, internal_note
+PASS | new export keeps only approved fields
+PASS | private note absent from replaced export
+PASS | required values preserved
+After  | event, outcome
+agent:project4$ # Scope | Local controls only. No exploitation or host-wide policy changes.
+agent:project4$ cat synthetic.log
+SYNTHETIC | 5 failures in 60 seconds, inclusive
+Case A | 2 events | peak 1 | Monitor
+Case B | 6 events | peak 6 | Review
+Case C | 6 events | peak 5 | Priority review
+Case D | 5 events | peak 1 | Monitor
+Case E | 5 events | peak 5 | Review
+agent:project4$ tail -4 tests.log
+----------------------------------------------------------------------
+Ran 16 tests in 0.024s
+
+OK

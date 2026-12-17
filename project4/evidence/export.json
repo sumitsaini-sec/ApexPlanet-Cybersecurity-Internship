@@ -1,0 +1,11 @@
+{
+  "after": [
+    "event",
+    "outcome"
+  ],
+  "before": [
+    "event",
+    "outcome",
+    "internal_note"
+  ]
+}
