@@ -1,0 +1,37 @@
+group,case,expected,observed,passed
+Session,HttpOnly and strict same-site cookie,200,200,True
+Session,Two independent sessions,200,200,True
+SQL,Apostrophe accepted as data,201,201,True
+SQL,Exact lookup returns one title,200,200,True
+SQL,Percent sign treated literally,200,200,True
+SQL,Second session title stays private,200,200,True
+XSS,Reflected marker stays text,200,200,True
+XSS,Store inert formatting marker,201,201,True
+XSS,Stored marker creates no HTML element,200,200,True
+XSS,Blank title rejected,422,422,True
+XSS,Length limit enforced,422,422,True
+CSRF,Read method cannot create a note,405,405,True
+CSRF,Missing field rejected,400,400,True
+CSRF,Empty token rejected,403,403,True
+CSRF,Different session token rejected,403,403,True
+CSRF,Foreign origin rejected,403,403,True
+CSRF,Valid write accepted,201,201,True
+CSRF,Used token rejected,403,403,True
+CSRF,Only approved change persisted,200,200,True
+Guides,Known help topic,200,200,True
+Guides,Unknown topic denied,404,404,True
+Guides,Filename denied,404,404,True
+Guides,Remote identifier denied,404,404,True
+Guides,Ambiguous key denied,404,404,True
+Request,Duplicate field rejected,400,400,True
+Request,Unexpected media type rejected,415,415,True
+Request,Unrecognized host rejected,400,400,True
+Request,Oversize request rejected,413,413,True
+Headers,Content-Security-Policy,200,200,True
+Headers,X-Frame-Options,200,200,True
+Headers,X-Content-Type-Options,200,200,True
+Headers,Referrer-Policy,200,200,True
+Headers,Permissions-Policy,200,200,True
+Headers,Cache-Control,200,200,True
+Headers,Cross-Origin-Resource-Policy,200,200,True
+Headers,Error page carries same controls,404,404,True

@@ -1,0 +1,254 @@
+[
+  {
+    "group": "Session",
+    "case": "HttpOnly and strict same-site cookie",
+    "expected": 200,
+    "observed": 200,
+    "passed": true
+  },
+  {
+    "group": "Session",
+    "case": "Two independent sessions",
+    "expected": 200,
+    "observed": 200,
+    "passed": true
+  },
+  {
+    "group": "SQL",
+    "case": "Apostrophe accepted as data",
+    "expected": 201,
+    "observed": 201,
+    "passed": true
+  },
+  {
+    "group": "SQL",
+    "case": "Exact lookup returns one title",
+    "expected": 200,
+    "observed": 200,
+    "passed": true
+  },
+  {
+    "group": "SQL",
+    "case": "Percent sign treated literally",
+    "expected": 200,
+    "observed": 200,
+    "passed": true
+  },
+  {
+    "group": "SQL",
+    "case": "Second session title stays private",
+    "expected": 200,
+    "observed": 200,
+    "passed": true
+  },
+  {
+    "group": "XSS",
+    "case": "Reflected marker stays text",
+    "expected": 200,
+    "observed": 200,
+    "passed": true
+  },
+  {
+    "group": "XSS",
+    "case": "Store inert formatting marker",
+    "expected": 201,
+    "observed": 201,
+    "passed": true
+  },
+  {
+    "group": "XSS",
+    "case": "Stored marker creates no HTML element",
+    "expected": 200,
+    "observed": 200,
+    "passed": true
+  },
+  {
+    "group": "XSS",
+    "case": "Blank title rejected",
+    "expected": 422,
+    "observed": 422,
+    "passed": true
+  },
+  {
+    "group": "XSS",
+    "case": "Length limit enforced",
+    "expected": 422,
+    "observed": 422,
+    "passed": true
+  },
+  {
+    "group": "CSRF",
+    "case": "Read method cannot create a note",
+    "expected": 405,
+    "observed": 405,
+    "passed": true
+  },
+  {
+    "group": "CSRF",
+    "case": "Missing field rejected",
+    "expected": 400,
+    "observed": 400,
+    "passed": true
+  },
+  {
+    "group": "CSRF",
+    "case": "Empty token rejected",
+    "expected": 403,
+    "observed": 403,
+    "passed": true
+  },
+  {
+    "group": "CSRF",
+    "case": "Different session token rejected",
+    "expected": 403,
+    "observed": 403,
+    "passed": true
+  },
+  {
+    "group": "CSRF",
+    "case": "Foreign origin rejected",
+    "expected": 403,
+    "observed": 403,
+    "passed": true
+  },
+  {
+    "group": "CSRF",
+    "case": "Valid write accepted",
+    "expected": 201,
+    "observed": 201,
+    "passed": true
+  },
+  {
+    "group": "CSRF",
+    "case": "Used token rejected",
+    "expected": 403,
+    "observed": 403,
+    "passed": true
+  },
+  {
+    "group": "CSRF",
+    "case": "Only approved change persisted",
+    "expected": 200,
+    "observed": 200,
+    "passed": true
+  },
+  {
+    "group": "Guides",
+    "case": "Known help topic",
+    "expected": 200,
+    "observed": 200,
+    "passed": true
+  },
+  {
+    "group": "Guides",
+    "case": "Unknown topic denied",
+    "expected": 404,
+    "observed": 404,
+    "passed": true
+  },
+  {
+    "group": "Guides",
+    "case": "Filename denied",
+    "expected": 404,
+    "observed": 404,
+    "passed": true
+  },
+  {
+    "group": "Guides",
+    "case": "Remote identifier denied",
+    "expected": 404,
+    "observed": 404,
+    "passed": true
+  },
+  {
+    "group": "Guides",
+    "case": "Ambiguous key denied",
+    "expected": 404,
+    "observed": 404,
+    "passed": true
+  },
+  {
+    "group": "Request",
+    "case": "Duplicate field rejected",
+    "expected": 400,
+    "observed": 400,
+    "passed": true
+  },
+  {
+    "group": "Request",
+    "case": "Unexpected media type rejected",
+    "expected": 415,
+    "observed": 415,
+    "passed": true
+  },
+  {
+    "group": "Request",
+    "case": "Unrecognized host rejected",
+    "expected": 400,
+    "observed": 400,
+    "passed": true
+  },
+  {
+    "group": "Request",
+    "case": "Oversize request rejected",
+    "expected": 413,
+    "observed": 413,
+    "passed": true
+  },
+  {
+    "group": "Headers",
+    "case": "Content-Security-Policy",
+    "expected": 200,
+    "observed": 200,
+    "passed": true
+  },
+  {
+    "group": "Headers",
+    "case": "X-Frame-Options",
+    "expected": 200,
+    "observed": 200,
+    "passed": true
+  },
+  {
+    "group": "Headers",
+    "case": "X-Content-Type-Options",
+    "expected": 200,
+    "observed": 200,
+    "passed": true
+  },
+  {
+    "group": "Headers",
+    "case": "Referrer-Policy",
+    "expected": 200,
+    "observed": 200,
+    "passed": true
+  },
+  {
+    "group": "Headers",
+    "case": "Permissions-Policy",
+    "expected": 200,
+    "observed": 200,
+    "passed": true
+  },
+  {
+    "group": "Headers",
+    "case": "Cache-Control",
+    "expected": 200,
+    "observed": 200,
+    "passed": true
+  },
+  {
+    "group": "Headers",
+    "case": "Cross-Origin-Resource-Policy",
+    "expected": 200,
+    "observed": 200,
+    "passed": true
+  },
+  {
+    "group": "Headers",
+    "case": "Error page carries same controls",
+    "expected": 404,
+    "observed": 404,
+    "passed": true
+  }
+]

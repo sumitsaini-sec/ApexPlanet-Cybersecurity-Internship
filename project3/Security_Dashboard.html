@@ -1,0 +1,112 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Web security | Test explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#11293c;font:15px system-ui}main{max-width:1140px;margin:auto;padding:32px 22px}
+header{display:flex;align-items:center;justify-content:space-between;gap:15px;font-size:12px;font-weight:680;letter-spacing:1.3px;margin-bottom:24px;color:#3c5367}
+section{background:#112a40;color:white;padding:30px 34px;border-radius:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+h1{font-size:clamp(25px,4vw,39px);letter-spacing:-1.2px;margin:4px 0 9px}p{margin:6px 0 0;line-height:1.6}section p{color:#c0d2e2}aside{color:#88ecd1;font-weight:650}strong{font-size:40px;letter-spacing:-1px}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px;margin:18px 0 30px}
+button,select,input{font:inherit;color:inherit;background:white;border:1px solid #d2dce6;padding:10px 14px;border-radius:9px}button{cursor:pointer}nav button{text-align:left;font-size:14px;padding:15px}button[aria-pressed=true],button:hover{border-color:#0b806f;background:#e5f8f2}b{display:block;margin-top:10px;font-size:20px}progress{width:100%;height:7px;accent-color:#0b8974}
+h2{margin:0;font-size:22px;letter-spacing:-.4px}label{display:flex;align-items:center;gap:8px}form{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:16px 0}
+article{overflow:auto;background:white;border-radius:12px;border:1px solid #dbe2e9}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:14px;border-bottom:1px solid #e6ebf0}th{font-size:13px;background:#e8eef5;color:#45586b}
+td:first-child,td:nth-child(4),td:nth-child(5){font:14px monospace;color:#53667b}
+td span{padding:4px 10px;background:#dcf7ed;color:#086458;border-radius:20px;font-weight:600;font-size:13px}tr[data-state=Fail] span{background:#ffe2d8;color:#89321c}
+output{color:#38566b;margin-left:auto}footer{padding:24px 0;color:#415a70}tr:hover{background:#f6fbfe}input{max-width:200px}
+</style></head><body><main>
+<header><div>APEXPLANET &nbsp; / &nbsp; TASK 03</div><div>SUMIT SAINI</div></header>
+<section><div><h1>Web application security</h1><p>Local notebook · Debian · HTTP regression tests</p></div><aside><strong>36 / 36</strong><br>checks passed</aside></section>
+<nav aria-label="Filter by control"><button data-group="Session" aria-pressed="false">Session<b>2 / 2</b><progress value="2" max="2"></progress></button><button data-group="SQL" aria-pressed="false">SQL<b>4 / 4</b><progress value="4" max="4"></progress></button><button data-group="XSS" aria-pressed="false">XSS<b>5 / 5</b><progress value="5" max="5"></progress></button><button data-group="CSRF" aria-pressed="false">CSRF<b>8 / 8</b><progress value="8" max="8"></progress></button><button data-group="Guides" aria-pressed="false">Guides<b>5 / 5</b><progress value="5" max="5"></progress></button><button data-group="Request" aria-pressed="false">Request<b>4 / 4</b><progress value="4" max="4"></progress></button><button data-group="Headers" aria-pressed="false">Headers<b>8 / 8</b><progress value="8" max="8"></progress></button></nav>
+<h2>Request outcomes</h2><p>A rejection passes when it matches the expected response and the case conditions hold.</p>
+<form><input type="search" aria-label="Search checks" placeholder="Search checks"><select aria-label="Outcome"><option>All outcomes</option><option>Pass</option><option>Fail</option></select><button type="button" id="reset">Reset</button><output aria-live="polite">36 checks</output></form>
+<article><table><thead><tr><th>ID</th><th>Control</th><th>Check</th><th>Expected</th><th>Observed</th><th>Outcome</th></tr></thead><tbody><tr data-group="Session" data-state="Pass"><td>01</td>
+    <td>Session</td><td>HttpOnly and strict same-site cookie</td>
+    <td>200</td><td>200</td><td><span>Pass</span></td></tr><tr data-group="Session" data-state="Pass"><td>02</td>
+    <td>Session</td><td>Two independent sessions</td>
+    <td>200</td><td>200</td><td><span>Pass</span></td></tr><tr data-group="SQL" data-state="Pass"><td>03</td>
+    <td>SQL</td><td>Apostrophe accepted as data</td>
+    <td>201</td><td>201</td><td><span>Pass</span></td></tr><tr data-group="SQL" data-state="Pass"><td>04</td>
+    <td>SQL</td><td>Exact lookup returns one title</td>
+    <td>200</td><td>200</td><td><span>Pass</span></td></tr><tr data-group="SQL" data-state="Pass"><td>05</td>
+    <td>SQL</td><td>Percent sign treated literally</td>
+    <td>200</td><td>200</td><td><span>Pass</span></td></tr><tr data-group="SQL" data-state="Pass"><td>06</td>
+    <td>SQL</td><td>Second session title stays private</td>
+    <td>200</td><td>200</td><td><span>Pass</span></td></tr><tr data-group="XSS" data-state="Pass"><td>07</td>
+    <td>XSS</td><td>Reflected marker stays text</td>
+    <td>200</td><td>200</td><td><span>Pass</span></td></tr><tr data-group="XSS" data-state="Pass"><td>08</td>
+    <td>XSS</td><td>Store inert formatting marker</td>
+    <td>201</td><td>201</td><td><span>Pass</span></td></tr><tr data-group="XSS" data-state="Pass"><td>09</td>
+    <td>XSS</td><td>Stored marker creates no HTML element</td>
+    <td>200</td><td>200</td><td><span>Pass</span></td></tr><tr data-group="XSS" data-state="Pass"><td>10</td>
+    <td>XSS</td><td>Blank title rejected</td>
+    <td>422</td><td>422</td><td><span>Pass</span></td></tr><tr data-group="XSS" data-state="Pass"><td>11</td>
+    <td>XSS</td><td>Length limit enforced</td>
+    <td>422</td><td>422</td><td><span>Pass</span></td></tr><tr data-group="CSRF" data-state="Pass"><td>12</td>
+    <td>CSRF</td><td>Read method cannot create a note</td>
+    <td>405</td><td>405</td><td><span>Pass</span></td></tr><tr data-group="CSRF" data-state="Pass"><td>13</td>
+    <td>CSRF</td><td>Missing field rejected</td>
+    <td>400</td><td>400</td><td><span>Pass</span></td></tr><tr data-group="CSRF" data-state="Pass"><td>14</td>
+    <td>CSRF</td><td>Empty token rejected</td>
+    <td>403</td><td>403</td><td><span>Pass</span></td></tr><tr data-group="CSRF" data-state="Pass"><td>15</td>
+    <td>CSRF</td><td>Different session token rejected</td>
+    <td>403</td><td>403</td><td><span>Pass</span></td></tr><tr data-group="CSRF" data-state="Pass"><td>16</td>
+    <td>CSRF</td><td>Foreign origin rejected</td>
+    <td>403</td><td>403</td><td><span>Pass</span></td></tr><tr data-group="CSRF" data-state="Pass"><td>17</td>
+    <td>CSRF</td><td>Valid write accepted</td>
+    <td>201</td><td>201</td><td><span>Pass</span></td></tr><tr data-group="CSRF" data-state="Pass"><td>18</td>
+    <td>CSRF</td><td>Used token rejected</td>
+    <td>403</td><td>403</td><td><span>Pass</span></td></tr><tr data-group="CSRF" data-state="Pass"><td>19</td>
+    <td>CSRF</td><td>Only approved change persisted</td>
+    <td>200</td><td>200</td><td><span>Pass</span></td></tr><tr data-group="Guides" data-state="Pass"><td>20</td>
+    <td>Guides</td><td>Known help topic</td>
+    <td>200</td><td>200</td><td><span>Pass</span></td></tr><tr data-group="Guides" data-state="Pass"><td>21</td>
+    <td>Guides</td><td>Unknown topic denied</td>
+    <td>404</td><td>404</td><td><span>Pass</span></td></tr><tr data-group="Guides" data-state="Pass"><td>22</td>
+    <td>Guides</td><td>Filename denied</td>
+    <td>404</td><td>404</td><td><span>Pass</span></td></tr><tr data-group="Guides" data-state="Pass"><td>23</td>
+    <td>Guides</td><td>Remote identifier denied</td>
+    <td>404</td><td>404</td><td><span>Pass</span></td></tr><tr data-group="Guides" data-state="Pass"><td>24</td>
+    <td>Guides</td><td>Ambiguous key denied</td>
+    <td>404</td><td>404</td><td><span>Pass</span></td></tr><tr data-group="Request" data-state="Pass"><td>25</td>
+    <td>Request</td><td>Duplicate field rejected</td>
+    <td>400</td><td>400</td><td><span>Pass</span></td></tr><tr data-group="Request" data-state="Pass"><td>26</td>
+    <td>Request</td><td>Unexpected media type rejected</td>
+    <td>415</td><td>415</td><td><span>Pass</span></td></tr><tr data-group="Request" data-state="Pass"><td>27</td>
+    <td>Request</td><td>Unrecognized host rejected</td>
+    <td>400</td><td>400</td><td><span>Pass</span></td></tr><tr data-group="Request" data-state="Pass"><td>28</td>
+    <td>Request</td><td>Oversize request rejected</td>
+    <td>413</td><td>413</td><td><span>Pass</span></td></tr><tr data-group="Headers" data-state="Pass"><td>29</td>
+    <td>Headers</td><td>Content-Security-Policy</td>
+    <td>200</td><td>200</td><td><span>Pass</span></td></tr><tr data-group="Headers" data-state="Pass"><td>30</td>
+    <td>Headers</td><td>X-Frame-Options</td>
+    <td>200</td><td>200</td><td><span>Pass</span></td></tr><tr data-group="Headers" data-state="Pass"><td>31</td>
+    <td>Headers</td><td>X-Content-Type-Options</td>
+    <td>200</td><td>200</td><td><span>Pass</span></td></tr><tr data-group="Headers" data-state="Pass"><td>32</td>
+    <td>Headers</td><td>Referrer-Policy</td>
+    <td>200</td><td>200</td><td><span>Pass</span></td></tr><tr data-group="Headers" data-state="Pass"><td>33</td>
+    <td>Headers</td><td>Permissions-Policy</td>
+    <td>200</td><td>200</td><td><span>Pass</span></td></tr><tr data-group="Headers" data-state="Pass"><td>34</td>
+    <td>Headers</td><td>Cache-Control</td>
+    <td>200</td><td>200</td><td><span>Pass</span></td></tr><tr data-group="Headers" data-state="Pass"><td>35</td>
+    <td>Headers</td><td>Cross-Origin-Resource-Policy</td>
+    <td>200</td><td>200</td><td><span>Pass</span></td></tr><tr data-group="Headers" data-state="Pass"><td>36</td>
+    <td>Headers</td><td>Error page carries same controls</td>
+    <td>404</td><td>404</td><td><span>Pass</span></td></tr></tbody></table></article>
+<footer>Scope covers the local Python application only. No DVWA exploitation, Burp Suite session or external header rating is represented.</footer></main>
+<script>
+const q=s=>document.querySelector(s), cards=document.querySelectorAll('nav button'), cases=document.querySelectorAll('tbody tr');
+let group='';
+function render(){
+ let n=0;
+ for(const b of cards)b.setAttribute('aria-pressed',String(b.dataset.group===group));
+ for(const row of cases){
+ const status=q('select').value;
+ row.hidden=!!((group&&row.dataset.group!==group)||(status!=='All outcomes'&&row.dataset.state!==status)||!row.textContent.toLowerCase().includes(q('input').value.trim().toLowerCase()));
+ if(!row.hidden)n++;
+ }
+ q('output').textContent=n+' of '+cases.length+' checks';
+}
+for(const b of cards)b.onclick=()=>{group=group===b.dataset.group?'':b.dataset.group;render()};
+q('input').oninput=render;q('select').onchange=render;
+q('form').onsubmit=e=>e.preventDefault();
+q('#reset').onclick=()=>{group='';q('form').reset();render()};
+render();
+</script></body></html>

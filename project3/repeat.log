@@ -1,0 +1,37 @@
+PASS | Session  | 200 | HttpOnly and strict same-site cookie
+PASS | Session  | 200 | Two independent sessions
+PASS | SQL      | 201 | Apostrophe accepted as data
+PASS | SQL      | 200 | Exact lookup returns one title
+PASS | SQL      | 200 | Percent sign treated literally
+PASS | SQL      | 200 | Second session title stays private
+PASS | XSS      | 200 | Reflected marker stays text
+PASS | XSS      | 201 | Store inert formatting marker
+PASS | XSS      | 200 | Stored marker creates no HTML element
+PASS | XSS      | 422 | Blank title rejected
+PASS | XSS      | 422 | Length limit enforced
+PASS | CSRF     | 405 | Read method cannot create a note
+PASS | CSRF     | 400 | Missing field rejected
+PASS | CSRF     | 403 | Empty token rejected
+PASS | CSRF     | 403 | Different session token rejected
+PASS | CSRF     | 403 | Foreign origin rejected
+PASS | CSRF     | 201 | Valid write accepted
+PASS | CSRF     | 403 | Used token rejected
+PASS | CSRF     | 200 | Only approved change persisted
+PASS | Guides   | 200 | Known help topic
+PASS | Guides   | 404 | Unknown topic denied
+PASS | Guides   | 404 | Filename denied
+PASS | Guides   | 404 | Remote identifier denied
+PASS | Guides   | 404 | Ambiguous key denied
+PASS | Request  | 400 | Duplicate field rejected
+PASS | Request  | 415 | Unexpected media type rejected
+PASS | Request  | 400 | Unrecognized host rejected
+PASS | Request  | 413 | Oversize request rejected
+PASS | Headers  | 200 | Content-Security-Policy
+PASS | Headers  | 200 | X-Frame-Options
+PASS | Headers  | 200 | X-Content-Type-Options
+PASS | Headers  | 200 | Referrer-Policy
+PASS | Headers  | 200 | Permissions-Policy
+PASS | Headers  | 200 | Cache-Control
+PASS | Headers  | 200 | Cross-Origin-Resource-Policy
+PASS | Headers  | 404 | Error page carries same controls
+36 of 36 passed | local server closed

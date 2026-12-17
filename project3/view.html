@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Web security | Test explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#11293c;font:15px system-ui}main{max-width:1140px;margin:auto;padding:32px 22px}
+header{display:flex;align-items:center;justify-content:space-between;gap:15px;font-size:12px;font-weight:680;letter-spacing:1.3px;margin-bottom:24px;color:#3c5367}
+section{background:#112a40;color:white;padding:30px 34px;border-radius:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+h1{font-size:clamp(25px,4vw,39px);letter-spacing:-1.2px;margin:4px 0 9px}p{margin:6px 0 0;line-height:1.6}section p{color:#c0d2e2}aside{color:#88ecd1;font-weight:650}strong{font-size:40px;letter-spacing:-1px}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px;margin:18px 0 30px}
+button,select,input{font:inherit;color:inherit;background:white;border:1px solid #d2dce6;padding:10px 14px;border-radius:9px}button{cursor:pointer}nav button{text-align:left;font-size:14px;padding:15px}button[aria-pressed=true],button:hover{border-color:#0b806f;background:#e5f8f2}b{display:block;margin-top:10px;font-size:20px}progress{width:100%;height:7px;accent-color:#0b8974}
+h2{margin:0;font-size:22px;letter-spacing:-.4px}label{display:flex;align-items:center;gap:8px}form{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:16px 0}
+article{overflow:auto;background:white;border-radius:12px;border:1px solid #dbe2e9}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:14px;border-bottom:1px solid #e6ebf0}th{font-size:13px;background:#e8eef5;color:#45586b}
+td:first-child,td:nth-child(4),td:nth-child(5){font:14px monospace;color:#53667b}
+td span{padding:4px 10px;background:#dcf7ed;color:#086458;border-radius:20px;font-weight:600;font-size:13px}tr[data-state=Fail] span{background:#ffe2d8;color:#89321c}
+output{color:#38566b;margin-left:auto}footer{padding:24px 0;color:#415a70}tr:hover{background:#f6fbfe}input{max-width:200px}
+</style></head><body><main>
+<header><div>APEXPLANET &nbsp; / &nbsp; TASK 03</div><div>SUMIT SAINI</div></header>
+<section><div><h1>Web application security</h1><p>Local notebook · Debian · HTTP regression tests</p></div><aside><strong>@@SCORE@@ / @@TOTAL@@</strong><br>checks passed</aside></section>
+<nav aria-label="Filter by control">@@CARDS@@</nav>
+<h2>Request outcomes</h2><p>A rejection passes when it matches the expected response and the case conditions hold.</p>
+<form><input type="search" aria-label="Search checks" placeholder="Search checks"><select aria-label="Outcome"><option>All outcomes</option><option>Pass</option><option>Fail</option></select><button type="button" id="reset">Reset</button><output aria-live="polite">@@TOTAL@@ checks</output></form>
+<article><table><thead><tr><th>ID</th><th>Control</th><th>Check</th><th>Expected</th><th>Observed</th><th>Outcome</th></tr></thead><tbody>@@ROWS@@</tbody></table></article>
+<footer>Scope covers the local Python application only. No DVWA exploitation, Burp Suite session or external header rating is represented.</footer></main>
+<script>
+const q=s=>document.querySelector(s), cards=document.querySelectorAll('nav button'), cases=document.querySelectorAll('tbody tr');
+let group='';
+function render(){
+ let n=0;
+ for(const b of cards)b.setAttribute('aria-pressed',String(b.dataset.group===group));
+ for(const row of cases){
+ const status=q('select').value;
+ row.hidden=!!((group&&row.dataset.group!==group)||(status!=='All outcomes'&&row.dataset.state!==status)||!row.textContent.toLowerCase().includes(q('input').value.trim().toLowerCase()));
+ if(!row.hidden)n++;
+ }
+ q('output').textContent=n+' of '+cases.length+' checks';
+}
+for(const b of cards)b.onclick=()=>{group=group===b.dataset.group?'':b.dataset.group;render()};
+q('input').oninput=render;q('select').onchange=render;
+q('form').onsubmit=e=>e.preventDefault();
+q('#reset').onclick=()=>{group='';q('form').reset();render()};
+render();
+</script></body></html>

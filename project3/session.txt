@@ -1,0 +1,211 @@
+agent:project3$ # Task 3 | Sumit Saini | Web application security checks on a local notebook.
+agent:project3$ head -1 /etc/os-release
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+agent:project3$ python3 --version
+Python 3.12.16
+agent:project3$ ls -1 *.py
+app.py
+audit.py
+compare.py
+dashboard.py
+agent:project3$ # The server binds to loopback. Its database lives only in memory.
+agent:project3$ grep -n '127.0.0.1' app.py
+147:    with HTTPServer(('127.0.0.1',0),Notebook) as server:
+148:        server.host = '127.0.0.1:'+str(server.server_port)
+163:        print(f'Local notebook at http://127.0.0.1:{port}/')
+agent:project3$ grep -n 'sqlite3.connect' app.py
+150:        server.db = sqlite3.connect(':memory:',check_same_thread=False)
+agent:project3$ grep -n 'CREATE TABLE' app.py
+151:        server.db.execute('CREATE TABLE notes (owner TEXT, title TEXT)')
+agent:project3$ # Start an isolated server, make real requests and save the checks.
+agent:project3$ python3 audit.py > run.log
+agent:project3$ head -6 run.log
+PASS | Session  | 200 | HttpOnly and strict same-site cookie
+PASS | Session  | 200 | Two independent sessions
+PASS | SQL      | 201 | Apostrophe accepted as data
+PASS | SQL      | 200 | Exact lookup returns one title
+PASS | SQL      | 200 | Percent sign treated literally
+PASS | SQL      | 200 | Second session title stays private
+agent:project3$ tail -3 run.log
+PASS | Headers  | 200 | Cross-Origin-Resource-Policy
+PASS | Headers  | 404 | Error page carries same controls
+36 of 36 passed | local server closed
+agent:project3$ ls -lh evidence/
+total 16K
+-rw-r--r-- 1 agent agent  384 Dec 17 11:30 headers.json
+-rw-r--r-- 1 agent agent 1.7K Dec 17 11:30 results.csv
+-rw-r--r-- 1 agent agent 4.7K Dec 17 11:30 results.json
+agent:project3$ # Session isolation | Check cookie options and separate browser sessions.
+agent:project3$ grep 'HttpOnly' app.py
+            self.send_header('Set-Cookie', 'sid='+cookie+'; Path=/; HttpOnly; SameSite=Strict')
+agent:project3$ grep 'token_urlsafe' app.py
+from secrets import compare_digest, token_urlsafe
+            sessions[sid] = token_urlsafe(32)
+            sid = token_urlsafe(24)
+            sessions[sid] = token_urlsafe(32)
+agent:project3$ python3 audit.py session
+PASS | expected 200 | got 200 | HttpOnly and strict same-site cookie
+PASS | expected 200 | got 200 | Two independent sessions
+agent:project3$ # SQL safety | Use placeholders for both session ownership and note titles.
+agent:project3$ grep -A2 'def lookup' app.py
+def lookup(db, owner, title):
+    return db.execute('SELECT title FROM notes WHERE owner=? AND title=?',
+                      (owner, title)).fetchall()
+agent:project3$ grep 'INSERT INTO' app.py
+                db.execute('INSERT INTO notes VALUES (?,?)',(sid,title))
+agent:project3$ # An apostrophe is part of a title. A percent sign is not a wildcard here.
+agent:project3$ python3 audit.py sql
+PASS | expected 201 | got 201 | Apostrophe accepted as data
+PASS | expected 200 | got 200 | Exact lookup returns one title
+PASS | expected 200 | got 200 | Percent sign treated literally
+PASS | expected 200 | got 200 | Second session title stays private
+agent:project3$ grep 'O&#x27;' audit.py
+        check('SQL','Exact lookup returns one title',200,'<li>O&#x27;Brien</li>' in a.body and '1 results' in a.body)
+agent:project3$ # XSS prevention | Encode text where the application builds each HTML list item.
+agent:project3$ grep -A1 'def render_rows' app.py
+def render_rows(rows):
+    return ''.join('<li>'+escape(row[0])+'</li>' for row in rows)
+agent:project3$ grep 'Exact match' app.py
+            heading = 'Exact match for '+escape(values[0])
+agent:project3$ grep -A1 'def valid' app.py
+def valid(value):
+    return 0 < len(value) <= 80 and value.isprintable() and bool(value.strip())
+agent:project3$ # The marker is inert formatting. The parser checks that it creates no element.
+agent:project3$ grep -A5 'def encoded' audit.py
+        def encoded():
+            parser=Labels()
+            parser.feed(a.body)
+            return 'em' not in parser.tags and '&lt;em&gt;blue&lt;/em&gt;' in a.body
+        check('XSS','Reflected marker stays text',200,encoded())
+        a.save(marker)
+agent:project3$ python3 audit.py xss
+PASS | expected 200 | got 200 | Reflected marker stays text
+PASS | expected 201 | got 201 | Store inert formatting marker
+PASS | expected 200 | got 200 | Stored marker creates no HTML element
+PASS | expected 422 | got 422 | Blank title rejected
+PASS | expected 422 | got 422 | Length limit enforced
+agent:project3$ # CSRF | Each session has its own token. Reject missing and incorrect values.
+agent:project3$ grep -A1 'def allowed' app.py
+def allowed(token, expected):
+    return bool(token) and token.isascii() and compare_digest(token, expected)
+agent:project3$ grep -A2 'origin =' app.py
+            origin = self.headers.get('Origin')
+            if origin and origin != 'http://'+self.server.host:
+                return self.send_body(403,'Origin rejected')
+agent:project3$ grep -n 'sessions\[sid\]' app.py
+93:            if sid not in sessions or not allowed(fields['csrf'][0],sessions[sid]):
+100:            sessions[sid] = token_urlsafe(32)
+116:            sessions[sid] = token_urlsafe(32)
+126:        body = ('<form method="post" action="/notes"><input type="hidden" name="csrf" value="'+sessions[sid]+'">'
+agent:project3$ # Check a valid change, then confirm that the same token cannot be used twice.
+agent:project3$ python3 audit.py csrf
+PASS | expected 405 | got 405 | Read method cannot create a note
+PASS | expected 400 | got 400 | Missing field rejected
+PASS | expected 403 | got 403 | Empty token rejected
+PASS | expected 403 | got 403 | Different session token rejected
+PASS | expected 403 | got 403 | Foreign origin rejected
+PASS | expected 201 | got 201 | Valid write accepted
+PASS | expected 403 | got 403 | Used token rejected
+PASS | expected 200 | got 200 | Only approved change persisted
+agent:project3$ grep 'Only approved' audit.py
+        check('CSRF','Only approved change persisted',200,'Unwanted' not in a.body and a.body.count('<li>Approved</li>')==1 and '3 results' in a.body and a.token!=old)
+agent:project3$ # File inclusion prevention | Only two named help articles can be displayed.
+agent:project3$ grep -A1 '^GUIDES' app.py
+GUIDES = {'privacy': 'Keep personal data out of lab notes.',
+          'retention': 'Notes are deleted when this lab stops.'}
+agent:project3$ grep -A4 "url.path == '/guide'" app.py
+        if url.path == '/guide':
+            ids = parse_qs(url.query,keep_blank_values=True).get('id',[])
+            if len(ids)!=1 or ids[0] not in GUIDES:
+                return self.send_body(404,'Unknown guide')
+            return self.send_body(200,page(escape(GUIDES[ids[0]])))
+agent:project3$ python3 audit.py guides
+PASS | expected 200 | got 200 | Known help topic
+PASS | expected 404 | got 404 | Unknown topic denied
+PASS | expected 404 | got 404 | Filename denied
+PASS | expected 404 | got 404 | Remote identifier denied
+PASS | expected 404 | got 404 | Ambiguous key denied
+agent:project3$ # Request validation | Check duplicate fields, type, host and size.
+agent:project3$ grep -n '2048' app.py
+88:            if not 0 < length <= 2048:
+agent:project3$ grep -n 'max_num_fields' app.py
+90:            fields = parse_qs(self.rfile.read(length).decode(),keep_blank_values=True,max_num_fields=4)
+117:        values = parse_qs(url.query,keep_blank_values=True,max_num_fields=3).get('q')
+agent:project3$ python3 audit.py request
+PASS | expected 400 | got 400 | Duplicate field rejected
+PASS | expected 415 | got 415 | Unexpected media type rejected
+PASS | expected 400 | got 400 | Unrecognized host rejected
+PASS | expected 413 | got 413 | Oversize request rejected
+agent:project3$ # Header comparison | An offline example is missing two controls.
+agent:project3$ grep -A4 'def missing' compare.py
+def missing(headers):
+    required = {'X-Content-Type-Options':'nosniff', 'X-Frame-Options':'DENY',
+                'Referrer-Policy':'no-referrer', 'Cache-Control':'no-store'}
+    return [k for k,v in required.items() if headers.get(k)!=v]
+
+agent:project3$ python3 compare.py
+Before | offline example, never served
+Missing | X-Content-Type-Options
+Missing | Referrer-Policy
+After  | local HTTP response
+X-Content-Type-Options = nosniff
+Referrer-Policy = no-referrer
+PASS | 4 of 4 exact header values verified
+agent:project3$ # Read the actual response headers. Cookie values were excluded.
+agent:project3$ cat evidence/headers.json; echo
+{
+  "Content-Security-Policy": "default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+  "X-Frame-Options": "DENY",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Cache-Control": "no-store",
+  "Cross-Origin-Resource-Policy": "same-origin"
+}
+agent:project3$ python3 audit.py headers
+PASS | expected 200 | got 200 | Content-Security-Policy
+PASS | expected 200 | got 200 | X-Frame-Options
+PASS | expected 200 | got 200 | X-Content-Type-Options
+PASS | expected 200 | got 200 | Referrer-Policy
+PASS | expected 200 | got 200 | Permissions-Policy
+PASS | expected 200 | got 200 | Cache-Control
+PASS | expected 200 | got 200 | Cross-Origin-Resource-Policy
+PASS | expected 404 | got 404 | Error page carries same controls
+agent:project3$ # Generate the searchable dashboard and review the CSV export.
+agent:project3$ python3 dashboard.py
+Security_Dashboard.html | 36 cases | 7 groups | offline
+agent:project3$ head -5 evidence/results.csv
+group,case,expected,observed,passed
+Session,HttpOnly and strict same-site cookie,200,200,True
+Session,Two independent sessions,200,200,True
+SQL,Apostrophe accepted as data,201,201,True
+SQL,Exact lookup returns one title,200,200,True
+agent:project3$ tail -4 evidence/results.csv
+Headers,Permissions-Policy,200,200,True
+Headers,Cache-Control,200,200,True
+Headers,Cross-Origin-Resource-Policy,200,200,True
+Headers,Error page carries same controls,404,404,True
+agent:project3$ # Create checksums and confirm that the evidence is unchanged.
+agent:project3$ sha256sum evidence/* > SHA256SUMS
+agent:project3$ sha256sum -c SHA256SUMS
+evidence/headers.json: OK
+evidence/results.csv: OK
+evidence/results.json: OK
+agent:project3$ # Repeat the entire test suite on a new in-memory database.
+agent:project3$ python3 audit.py > repeat.log
+agent:project3$ diff -s run.log repeat.log
+Files run.log and repeat.log are identical
+agent:project3$ tail -1 repeat.log
+36 of 36 passed | local server closed
+agent:project3$ sha256sum -c SHA256SUMS
+evidence/headers.json: OK
+evidence/results.csv: OK
+evidence/results.json: OK
+agent:project3$ # Scope | Defensive application tests only. No DVWA or Burp session.
+agent:project3$ ls -lh Security_Dashboard.html
+-rw-r--r-- 1 agent agent 11K Dec 17 11:30 Security_Dashboard.html
+agent:project3$ tail -4 run.log
+PASS | Headers  | 200 | Cache-Control
+PASS | Headers  | 200 | Cross-Origin-Resource-Policy
+PASS | Headers  | 404 | Error page carries same controls
+36 of 36 passed | local server closed
