@@ -1,0 +1,17 @@
+digraph IR {
+graph [bgcolor="#F3F7FB",rankdir=LR,pad=.35,nodesep=.4,ranksep=.48,dpi=170]
+node [shape=record,style="rounded,filled",fontname="DejaVu Sans",fontsize=12,margin=".16,.13",color="#B9CDDB",fillcolor="white",fontcolor="#143049"]
+edge [color="#187866",fontcolor="#145C54",fontname="DejaVu Sans",fontsize=10,arrowhead=vee]
+m [label="{message|id  ·  PK\lrecipient\ldomain\lsignals\lfolder\l}",fillcolor="#D7F6EB"]
+e [label="{event|id  ·  PK\lmid  ·  FK\lsec\lkind\l}"]
+i [label="{incident|id  ·  PK\lphase\l}",fillcolor="#D7F6EB"]
+a [label="{action|seq  ·  PK\lcid  ·  FK\lsec, phase, detail\lprevious, digest\l}"]
+x [label="{affected|cid  ·  PK, FK\lmid  ·  PK, FK\l}"]
+b [label="{blocked|domain  ·  PK\l}",fillcolor="#FFEBCF"]
+{rank=same;m;i}
+m->e [label="1 to many"]
+m->x [label="1 to many"]
+i->x [label="1 to many"]
+i->a [label="1 to many"]
+m->b [style=dashed,label="domain lookup",arrowhead=none]
+}

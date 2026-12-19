@@ -1,0 +1,14 @@
+id,sec,mid,kind
+1,0,M01,delivery
+2,5,M02,delivery
+3,10,M03,delivery
+4,15,M04,delivery
+5,20,M05,delivery
+6,25,M06,delivery
+7,30,M07,delivery
+8,35,M08,delivery
+9,45,M04,preview
+10,60,M02,report
+11,75,M07,report
+12,360,M02,replay denied
+13,360,M01,control permitted

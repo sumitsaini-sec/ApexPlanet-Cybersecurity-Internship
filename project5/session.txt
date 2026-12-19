@@ -1,0 +1,226 @@
+agent:project5$ # Signal Desk | Reproduce the simulation locally. No emails are delivered.
+agent:project5$ head -1 /etc/os-release
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+agent:project5$ python3 --version
+Python 3.12.16
+agent:project5$ ls -1 *.py
+desk.py
+engine.py
+inspect_case.py
+test_engine.py
+agent:project5$ wc -l cases.json
+10 cases.json
+agent:project5$ # Inspect the eight training labels and the reviewer annotations.
+agent:project5$ python3 inspect_case.py labels
+M01 | Weekly team schedule            | Keep
+M02 | Unplanned account notice        | Report
+M03 | New supplier contact            | Verify
+M04 | Account notice follow-up        | Report
+M05 | Library opening hours           | Keep
+M06 | Unrecognized approval request   | Report
+M07 | Room change today               | Keep
+M08 | Project file invitation         | Verify
+agent:project5$ python3 inspect_case.py signals
+M01 | no annotated signals
+M02 | identity mismatch, urgency, unapproved destination
+M03 | workflow change
+M04 | identity mismatch, unapproved destination
+M05 | no annotated signals
+M06 | identity mismatch, unrequested approval, urgency
+M07 | urgency
+M08 | unexpected share
+agent:project5$ # SQLite keeps messages, events, incidents and linked actions in separate tables.
+agent:project5$ grep '^CREATE TABLE' engine.py
+CREATE TABLE message(id TEXT PRIMARY KEY, recipient TEXT, domain TEXT, signals INTEGER, folder TEXT);
+CREATE TABLE event(id INTEGER PRIMARY KEY, sec INTEGER, mid TEXT REFERENCES message(id), kind TEXT);
+CREATE TABLE incident(id TEXT PRIMARY KEY, phase TEXT);
+CREATE TABLE affected(cid TEXT REFERENCES incident(id),mid TEXT REFERENCES message(id),PRIMARY KEY(cid,mid));
+CREATE TABLE action(seq INTEGER PRIMARY KEY,cid TEXT REFERENCES incident(id),sec INTEGER,phase TEXT,detail TEXT,previous TEXT,digest TEXT);
+CREATE TABLE blocked(domain TEXT PRIMARY KEY);
+agent:project5$ grep 'foreign_keys' engine.py
+        self.db.execute('PRAGMA foreign_keys=ON')
+agent:project5$ # Check the domain report and signal rule. The answer key is used for scoring.
+agent:project5$ grep -A9 'def candidates' engine.py
+    def candidates(self,threshold=2):
+        if threshold not in (1,2,3,4):
+            raise ValueError('Use a threshold from 1 to 4')
+        return [r[0] for r in self.db.execute("""
+        SELECT m.id FROM message m
+        WHERE m.signals>=? AND EXISTS (
+            SELECT 1 FROM event e JOIN message s ON s.id=e.mid
+            WHERE e.kind='report' AND s.domain=m.domain AND e.sec<=90)
+        ORDER BY m.id""",(threshold,))]
+
+agent:project5$ python3 engine.py metrics
+Threshold 1 | TP 3 FP 1 FN 0 TN 4 | recall 1.0
+Threshold 2 | TP 3 FP 0 FN 0 TN 5 | recall 1.0
+Threshold 3 | TP 2 FP 0 FN 1 TN 5 | recall 0.667
+Threshold 4 | TP 0 FP 0 FN 3 TN 5 | recall 0.0
+agent:project5$ # Rebuild the case from scratch. No changes leave the in-memory database.
+agent:project5$ python3 engine.py run
+Detect     | Correlated M02, M04, M06 with reported sender domains
+Contain    | 3 messages quarantined and one simulated sender domain blocked
+Eradicate  | Quarantined copies removed from active mailboxes. Audit records kept
+Recover    | Replay denied, trusted control permitted and five inbox items preserved
+Close      | Simulation closed after verification. Retain evidence for review
+PASS | action chain and relational integrity verified
+agent:project5$ ls -lh evidence/
+total 32K
+-rw-r--r-- 1 agent agent 1.1K Dec 17 12:10 action.csv
+-rw-r--r-- 1 agent agent  13K Dec 17 12:10 case.json
+-rw-r--r-- 1 agent agent  263 Dec 17 12:10 event.csv
+-rw-r--r-- 1 agent agent  284 Dec 17 12:10 message.csv
+-rw-r--r-- 1 agent agent  157 Dec 17 12:10 metrics.csv
+agent:project5$ # Trace the incident from the first delivery to the second report.
+agent:project5$ head -12 evidence/event.csv
+id,sec,mid,kind
+1,0,M01,delivery
+2,5,M02,delivery
+3,10,M03,delivery
+4,15,M04,delivery
+5,20,M05,delivery
+6,25,M06,delivery
+7,30,M07,delivery
+8,35,M08,delivery
+9,45,M04,preview
+10,60,M02,report
+11,75,M07,report
+agent:project5$ grep 'report' evidence/event.csv
+10,60,M02,report
+11,75,M07,report
+agent:project5$ # Check the scripted clock. The preview alone is not proof of compromise.
+agent:project5$ python3 engine.py timeline
++00:00 | M01     | delivery
++00:05 | M02     | delivery
++00:10 | M03     | delivery
++00:15 | M04     | delivery
++00:20 | M05     | delivery
++00:25 | M06     | delivery
++00:30 | M07     | delivery
++00:35 | M08     | delivery
++00:45 | M04     | preview
++01:00 | M02     | report
++01:15 | M07     | report
++01:30 | IR-005  | Detect
++02:30 | IR-005  | Contain
++04:00 | IR-005  | Eradicate
++06:00 | IR-005  | Recover
++06:00 | M01     | control permitted
++06:00 | M02     | replay denied
++08:00 | IR-005  | Close
+agent:project5$ python3 inspect_case.py review
+IR-005 | scripted scenario times
+First report to detection: 30 seconds
+Detection to containment: 60 seconds
+Detection to recovery: 270 seconds
+Final state: Close
+agent:project5$ # Count the copies. Quarantine changes state while preserving message records.
+agent:project5$ python3 inspect_case.py summary
+Initial    Inbox: 8 Quarantine: 0 Removed: 0
+Detect     Inbox: 8 Quarantine: 0 Removed: 0
+Contain    Inbox: 5 Quarantine: 3 Removed: 0
+Eradicate  Inbox: 5 Quarantine: 0 Removed: 3
+Recover    Inbox: 5 Quarantine: 0 Removed: 3
+Close      Inbox: 5 Quarantine: 0 Removed: 3
+agent:project5$ cat evidence/message.csv
+id,recipient,domain,signals,folder
+M01,U01,team.example,0,Inbox
+M02,U02,notice.invalid,3,Removed
+M03,U03,vendor.example,1,Inbox
+M04,U04,notice.invalid,2,Removed
+M05,U05,team.example,0,Inbox
+M06,U06,notice.invalid,3,Removed
+M07,U07,team.example,1,Inbox
+M08,U08,partner.example,1,Inbox
+agent:project5$ # Verify recovery with a denied replay and a permitted control.
+agent:project5$ tail -2 evidence/event.csv
+12,360,M02,replay denied
+13,360,M01,control permitted
+agent:project5$ grep -A7 'def test_rollback' test_engine.py
+    def test_rollback(self):
+        self.play(3)
+        with self.x.db as db:db.execute('DELETE FROM blocked')
+        with self.assertRaises(ValueError):self.x.advance('Recover')
+        self.assertEqual(self.x.rows('incident')[0]['phase'],'Eradicate')
+        self.assertEqual(len(self.x.rows('action')),3)
+    def test_control_events(self):
+        self.play(4)
+agent:project5$ # Validate the action chain. A digest change breaks the local consistency check.
+agent:project5$ python3 inspect_case.py history
+Detect 000000000000 -> 3ce7e18663c4
+Contain 3ce7e18663c4 -> 3bdc5454226a
+Eradicate 3bdc5454226a -> 7b1ecebe1ab6
+Recover 7b1ecebe1ab6 -> 1f3fae8b49db
+Close 1f3fae8b49db -> 0467058bd172
+agent:project5$ python3 engine.py verify
+PASS | five linked actions in order
+Final SHA-256 0467058bd1721d6667b63d1ab49cb8ff7c7ffab19d09e9599c4ba725f28bb950
+agent:project5$ grep -A4 'def test_tamper' test_engine.py
+    def test_tamper(self):
+        self.play()
+        a=self.x.rows('action')
+        a[1]['detail']='modified'
+        self.assertFalse(chain_valid(a))
+agent:project5$ # Check boundary conditions and the case with no selected messages.
+agent:project5$ python3 -m unittest -v test_engine.Scenario.test_empty_precision
+test_empty_precision (test_engine.Scenario.test_empty_precision) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+agent:project5$ grep -A4 'def test_late_report' test_engine.py
+    def test_late_report(self):
+        self.x.db.execute("UPDATE event SET sec=91 WHERE kind='report'")
+        self.assertEqual(self.x.candidates(),[])
+    def test_order(self):
+        with self.assertRaises(ValueError):self.x.advance('Recover')
+agent:project5$ # Run all regression tests and confirm repeatable evidence.
+agent:project5$ python3 test_engine.py > tests.log 2>&1
+agent:project5$ head -5 tests.log
+test_closed (__main__.Scenario.test_closed) ... ok
+test_containment (__main__.Scenario.test_containment) ... ok
+test_control_events (__main__.Scenario.test_control_events) ... ok
+test_domains (__main__.Scenario.test_domains) ... ok
+test_empty_precision (__main__.Scenario.test_empty_precision) ... ok
+agent:project5$ tail -6 tests.log
+test_valid_chain (__main__.Scenario.test_valid_chain) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.008s
+
+OK
+agent:project5$ sha256sum cases.json evidence/* > SHA256SUMS
+agent:project5$ python3 engine.py run
+Detect     | Correlated M02, M04, M06 with reported sender domains
+Contain    | 3 messages quarantined and one simulated sender domain blocked
+Eradicate  | Quarantined copies removed from active mailboxes. Audit records kept
+Recover    | Replay denied, trusted control permitted and five inbox items preserved
+Close      | Simulation closed after verification. Retain evidence for review
+PASS | action chain and relational integrity verified
+agent:project5$ sha256sum -c SHA256SUMS
+cases.json: OK
+evidence/action.csv: OK
+evidence/case.json: OK
+evidence/event.csv: OK
+evidence/message.csv: OK
+evidence/metrics.csv: OK
+agent:project5$ # Closeout | Three copies removed, five preserved. All times are simulated.
+agent:project5$ python3 inspect_case.py summary
+Initial    Inbox: 8 Quarantine: 0 Removed: 0
+Detect     Inbox: 8 Quarantine: 0 Removed: 0
+Contain    Inbox: 5 Quarantine: 3 Removed: 0
+Eradicate  Inbox: 5 Quarantine: 0 Removed: 3
+Recover    Inbox: 5 Quarantine: 0 Removed: 3
+Close      Inbox: 5 Quarantine: 0 Removed: 3
+agent:project5$ python3 inspect_case.py review
+IR-005 | scripted scenario times
+First report to detection: 30 seconds
+Detection to containment: 60 seconds
+Detection to recovery: 270 seconds
+Final state: Close
+agent:project5$ tail -4 tests.log
+----------------------------------------------------------------------
+Ran 20 tests in 0.008s
+
+OK

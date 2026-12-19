@@ -1,0 +1,25 @@
+test_closed (__main__.Scenario.test_closed) ... ok
+test_containment (__main__.Scenario.test_containment) ... ok
+test_control_events (__main__.Scenario.test_control_events) ... ok
+test_domains (__main__.Scenario.test_domains) ... ok
+test_empty_precision (__main__.Scenario.test_empty_precision) ... ok
+test_false_positive (__main__.Scenario.test_false_positive) ... ok
+test_foreign_keys (__main__.Scenario.test_foreign_keys) ... ok
+test_fresh_state (__main__.Scenario.test_fresh_state) ... ok
+test_input (__main__.Scenario.test_input) ... ok
+test_late_report (__main__.Scenario.test_late_report) ... ok
+test_missed_message (__main__.Scenario.test_missed_message) ... ok
+test_order (__main__.Scenario.test_order) ... ok
+test_range (__main__.Scenario.test_range) ... ok
+test_removal (__main__.Scenario.test_removal) ... ok
+test_repeat (__main__.Scenario.test_repeat) ... ok
+test_report_required (__main__.Scenario.test_report_required) ... ok
+test_rollback (__main__.Scenario.test_rollback) ... ok
+test_selected (__main__.Scenario.test_selected) ... ok
+test_tamper (__main__.Scenario.test_tamper) ... ok
+test_valid_chain (__main__.Scenario.test_valid_chain) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.008s
+
+OK

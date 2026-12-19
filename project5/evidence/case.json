@@ -1,0 +1,616 @@
+{
+  "event": [
+    {
+      "id": 1,
+      "sec": 0,
+      "mid": "M01",
+      "kind": "delivery"
+    },
+    {
+      "id": 2,
+      "sec": 5,
+      "mid": "M02",
+      "kind": "delivery"
+    },
+    {
+      "id": 3,
+      "sec": 10,
+      "mid": "M03",
+      "kind": "delivery"
+    },
+    {
+      "id": 4,
+      "sec": 15,
+      "mid": "M04",
+      "kind": "delivery"
+    },
+    {
+      "id": 5,
+      "sec": 20,
+      "mid": "M05",
+      "kind": "delivery"
+    },
+    {
+      "id": 6,
+      "sec": 25,
+      "mid": "M06",
+      "kind": "delivery"
+    },
+    {
+      "id": 7,
+      "sec": 30,
+      "mid": "M07",
+      "kind": "delivery"
+    },
+    {
+      "id": 8,
+      "sec": 35,
+      "mid": "M08",
+      "kind": "delivery"
+    },
+    {
+      "id": 9,
+      "sec": 45,
+      "mid": "M04",
+      "kind": "preview"
+    },
+    {
+      "id": 10,
+      "sec": 60,
+      "mid": "M02",
+      "kind": "report"
+    },
+    {
+      "id": 11,
+      "sec": 75,
+      "mid": "M07",
+      "kind": "report"
+    },
+    {
+      "id": 12,
+      "sec": 360,
+      "mid": "M02",
+      "kind": "replay denied"
+    },
+    {
+      "id": 13,
+      "sec": 360,
+      "mid": "M01",
+      "kind": "control permitted"
+    }
+  ],
+  "message": [
+    {
+      "id": "M01",
+      "recipient": "U01",
+      "domain": "team.example",
+      "signals": 0,
+      "folder": "Inbox"
+    },
+    {
+      "id": "M02",
+      "recipient": "U02",
+      "domain": "notice.invalid",
+      "signals": 3,
+      "folder": "Removed"
+    },
+    {
+      "id": "M03",
+      "recipient": "U03",
+      "domain": "vendor.example",
+      "signals": 1,
+      "folder": "Inbox"
+    },
+    {
+      "id": "M04",
+      "recipient": "U04",
+      "domain": "notice.invalid",
+      "signals": 2,
+      "folder": "Removed"
+    },
+    {
+      "id": "M05",
+      "recipient": "U05",
+      "domain": "team.example",
+      "signals": 0,
+      "folder": "Inbox"
+    },
+    {
+      "id": "M06",
+      "recipient": "U06",
+      "domain": "notice.invalid",
+      "signals": 3,
+      "folder": "Removed"
+    },
+    {
+      "id": "M07",
+      "recipient": "U07",
+      "domain": "team.example",
+      "signals": 1,
+      "folder": "Inbox"
+    },
+    {
+      "id": "M08",
+      "recipient": "U08",
+      "domain": "partner.example",
+      "signals": 1,
+      "folder": "Inbox"
+    }
+  ],
+  "affected": [
+    {
+      "cid": "IR-005",
+      "mid": "M02"
+    },
+    {
+      "cid": "IR-005",
+      "mid": "M04"
+    },
+    {
+      "cid": "IR-005",
+      "mid": "M06"
+    }
+  ],
+  "action": [
+    {
+      "seq": 1,
+      "cid": "IR-005",
+      "sec": 90,
+      "phase": "Detect",
+      "detail": "Correlated M02, M04, M06 with reported sender domains",
+      "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+      "digest": "3ce7e18663c4bf2b541c9838903a64e2e611334c53e81991f96c684515f0bba0"
+    },
+    {
+      "seq": 2,
+      "cid": "IR-005",
+      "sec": 150,
+      "phase": "Contain",
+      "detail": "3 messages quarantined and one simulated sender domain blocked",
+      "previous": "3ce7e18663c4bf2b541c9838903a64e2e611334c53e81991f96c684515f0bba0",
+      "digest": "3bdc5454226a04988da298d66fd2d93cff65812f143e2157576156ccf5a058d4"
+    },
+    {
+      "seq": 3,
+      "cid": "IR-005",
+      "sec": 240,
+      "phase": "Eradicate",
+      "detail": "Quarantined copies removed from active mailboxes. Audit records kept",
+      "previous": "3bdc5454226a04988da298d66fd2d93cff65812f143e2157576156ccf5a058d4",
+      "digest": "7b1ecebe1ab632d6a8751d93cd9fd1bdca6628360975188b26cd8a2a64df56b8"
+    },
+    {
+      "seq": 4,
+      "cid": "IR-005",
+      "sec": 360,
+      "phase": "Recover",
+      "detail": "Replay denied, trusted control permitted and five inbox items preserved",
+      "previous": "7b1ecebe1ab632d6a8751d93cd9fd1bdca6628360975188b26cd8a2a64df56b8",
+      "digest": "1f3fae8b49dbe11d9f58afbfd5384275065707191a423acbc201dbf2f957a089"
+    },
+    {
+      "seq": 5,
+      "cid": "IR-005",
+      "sec": 480,
+      "phase": "Close",
+      "detail": "Simulation closed after verification. Retain evidence for review",
+      "previous": "1f3fae8b49dbe11d9f58afbfd5384275065707191a423acbc201dbf2f957a089",
+      "digest": "0467058bd1721d6667b63d1ab49cb8ff7c7ffab19d09e9599c4ba725f28bb950"
+    }
+  ],
+  "blocked": [
+    {
+      "domain": "notice.invalid"
+    }
+  ],
+  "incident": [
+    {
+      "id": "IR-005",
+      "phase": "Close"
+    }
+  ],
+  "metrics": [
+    {
+      "threshold": 1,
+      "selected": [
+        "M02",
+        "M04",
+        "M06",
+        "M07"
+      ],
+      "tp": 3,
+      "fp": 1,
+      "fn": 0,
+      "tn": 4,
+      "precision": 0.75,
+      "recall": 1.0
+    },
+    {
+      "threshold": 2,
+      "selected": [
+        "M02",
+        "M04",
+        "M06"
+      ],
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 5,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    {
+      "threshold": 3,
+      "selected": [
+        "M02",
+        "M06"
+      ],
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 5,
+      "precision": 1.0,
+      "recall": 0.667
+    },
+    {
+      "threshold": 4,
+      "selected": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "tn": 5,
+      "precision": null,
+      "recall": 0.0
+    }
+  ],
+  "snapshots": [
+    [
+      {
+        "id": "M01",
+        "recipient": "U01",
+        "domain": "team.example",
+        "signals": 0,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M02",
+        "recipient": "U02",
+        "domain": "notice.invalid",
+        "signals": 3,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M03",
+        "recipient": "U03",
+        "domain": "vendor.example",
+        "signals": 1,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M04",
+        "recipient": "U04",
+        "domain": "notice.invalid",
+        "signals": 2,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M05",
+        "recipient": "U05",
+        "domain": "team.example",
+        "signals": 0,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M06",
+        "recipient": "U06",
+        "domain": "notice.invalid",
+        "signals": 3,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M07",
+        "recipient": "U07",
+        "domain": "team.example",
+        "signals": 1,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M08",
+        "recipient": "U08",
+        "domain": "partner.example",
+        "signals": 1,
+        "folder": "Inbox"
+      }
+    ],
+    [
+      {
+        "id": "M01",
+        "recipient": "U01",
+        "domain": "team.example",
+        "signals": 0,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M02",
+        "recipient": "U02",
+        "domain": "notice.invalid",
+        "signals": 3,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M03",
+        "recipient": "U03",
+        "domain": "vendor.example",
+        "signals": 1,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M04",
+        "recipient": "U04",
+        "domain": "notice.invalid",
+        "signals": 2,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M05",
+        "recipient": "U05",
+        "domain": "team.example",
+        "signals": 0,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M06",
+        "recipient": "U06",
+        "domain": "notice.invalid",
+        "signals": 3,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M07",
+        "recipient": "U07",
+        "domain": "team.example",
+        "signals": 1,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M08",
+        "recipient": "U08",
+        "domain": "partner.example",
+        "signals": 1,
+        "folder": "Inbox"
+      }
+    ],
+    [
+      {
+        "id": "M01",
+        "recipient": "U01",
+        "domain": "team.example",
+        "signals": 0,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M02",
+        "recipient": "U02",
+        "domain": "notice.invalid",
+        "signals": 3,
+        "folder": "Quarantine"
+      },
+      {
+        "id": "M03",
+        "recipient": "U03",
+        "domain": "vendor.example",
+        "signals": 1,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M04",
+        "recipient": "U04",
+        "domain": "notice.invalid",
+        "signals": 2,
+        "folder": "Quarantine"
+      },
+      {
+        "id": "M05",
+        "recipient": "U05",
+        "domain": "team.example",
+        "signals": 0,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M06",
+        "recipient": "U06",
+        "domain": "notice.invalid",
+        "signals": 3,
+        "folder": "Quarantine"
+      },
+      {
+        "id": "M07",
+        "recipient": "U07",
+        "domain": "team.example",
+        "signals": 1,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M08",
+        "recipient": "U08",
+        "domain": "partner.example",
+        "signals": 1,
+        "folder": "Inbox"
+      }
+    ],
+    [
+      {
+        "id": "M01",
+        "recipient": "U01",
+        "domain": "team.example",
+        "signals": 0,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M02",
+        "recipient": "U02",
+        "domain": "notice.invalid",
+        "signals": 3,
+        "folder": "Removed"
+      },
+      {
+        "id": "M03",
+        "recipient": "U03",
+        "domain": "vendor.example",
+        "signals": 1,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M04",
+        "recipient": "U04",
+        "domain": "notice.invalid",
+        "signals": 2,
+        "folder": "Removed"
+      },
+      {
+        "id": "M05",
+        "recipient": "U05",
+        "domain": "team.example",
+        "signals": 0,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M06",
+        "recipient": "U06",
+        "domain": "notice.invalid",
+        "signals": 3,
+        "folder": "Removed"
+      },
+      {
+        "id": "M07",
+        "recipient": "U07",
+        "domain": "team.example",
+        "signals": 1,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M08",
+        "recipient": "U08",
+        "domain": "partner.example",
+        "signals": 1,
+        "folder": "Inbox"
+      }
+    ],
+    [
+      {
+        "id": "M01",
+        "recipient": "U01",
+        "domain": "team.example",
+        "signals": 0,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M02",
+        "recipient": "U02",
+        "domain": "notice.invalid",
+        "signals": 3,
+        "folder": "Removed"
+      },
+      {
+        "id": "M03",
+        "recipient": "U03",
+        "domain": "vendor.example",
+        "signals": 1,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M04",
+        "recipient": "U04",
+        "domain": "notice.invalid",
+        "signals": 2,
+        "folder": "Removed"
+      },
+      {
+        "id": "M05",
+        "recipient": "U05",
+        "domain": "team.example",
+        "signals": 0,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M06",
+        "recipient": "U06",
+        "domain": "notice.invalid",
+        "signals": 3,
+        "folder": "Removed"
+      },
+      {
+        "id": "M07",
+        "recipient": "U07",
+        "domain": "team.example",
+        "signals": 1,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M08",
+        "recipient": "U08",
+        "domain": "partner.example",
+        "signals": 1,
+        "folder": "Inbox"
+      }
+    ],
+    [
+      {
+        "id": "M01",
+        "recipient": "U01",
+        "domain": "team.example",
+        "signals": 0,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M02",
+        "recipient": "U02",
+        "domain": "notice.invalid",
+        "signals": 3,
+        "folder": "Removed"
+      },
+      {
+        "id": "M03",
+        "recipient": "U03",
+        "domain": "vendor.example",
+        "signals": 1,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M04",
+        "recipient": "U04",
+        "domain": "notice.invalid",
+        "signals": 2,
+        "folder": "Removed"
+      },
+      {
+        "id": "M05",
+        "recipient": "U05",
+        "domain": "team.example",
+        "signals": 0,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M06",
+        "recipient": "U06",
+        "domain": "notice.invalid",
+        "signals": 3,
+        "folder": "Removed"
+      },
+      {
+        "id": "M07",
+        "recipient": "U07",
+        "domain": "team.example",
+        "signals": 1,
+        "folder": "Inbox"
+      },
+      {
+        "id": "M08",
+        "recipient": "U08",
+        "domain": "partner.example",
+        "signals": 1,
+        "folder": "Inbox"
+      }
+    ]
+  ]
+}

@@ -1,0 +1,2 @@
+# Optional desktop client only
+PyQt5>=5.15,<6

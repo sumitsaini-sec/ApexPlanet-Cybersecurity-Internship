@@ -1,0 +1,9 @@
+id,recipient,domain,signals,folder
+M01,U01,team.example,0,Inbox
+M02,U02,notice.invalid,3,Removed
+M03,U03,vendor.example,1,Inbox
+M04,U04,notice.invalid,2,Removed
+M05,U05,team.example,0,Inbox
+M06,U06,notice.invalid,3,Removed
+M07,U07,team.example,1,Inbox
+M08,U08,partner.example,1,Inbox
